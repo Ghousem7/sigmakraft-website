@@ -1,0 +1,19 @@
+# SigmaKraft Studios
+
+> SigmaKraft Studios is an independent game company based in India. It designs, builds and publishes its own original premium casual games for Android and the web. It does not build games for clients or offer development services.
+
+## Key facts
+
+- Type: game company (developer and publisher of its own games)
+- Based in: India
+- Platforms: Android, Web
+- Games: Color Sort: Master Moves (Android mobile game, general audience); Star Lift (browser game on web game platforms such as CrazyGames, ages 13 and older)
+- Principles: polished visuals, honest monetization (no forced ads; rewarded videos are optional), gameplay worth the player's time, private by design (no accounts, no servers holding player data; progress stays on the player's device)
+- Price: games are free to play
+- Contact: sigmakraftstudios@gmail.com
+
+## Pages
+
+- [Home](https://sigmakraft-website.vercel.app/): company overview, principles, FAQ and contact
+- [Privacy Policy](https://sigmakraft-website.vercel.app/legal/privacy-policy.html): how data is handled in all SigmaKraft Studios games
+- [Terms & Conditions](https://sigmakraft-website.vercel.app/legal/terms-and-conditions.html): terms for playing SigmaKraft Studios games

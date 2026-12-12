@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-night font-sans text-white antialiased;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(46, 168, 255, 0.22), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(255, 79, 163, 0.16), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(155, 107, 255, 0.2), transparent 45%),
+    radial-gradient(rgba(255, 255, 255, 0.09) 1.5px, transparent 1.5px);
+  background-size: auto, auto, auto, 34px 34px;
+  background-attachment: fixed;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+::selection {
+  background: #ffc629;
+  color: #080c26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-twinkle,
+  .animate-blink {
+    animation: none;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-7 py-3.5 font-display text-lg font-extrabold leading-none transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50;
+    box-shadow: 0 6px 0 var(--shade, rgba(0, 0, 0, 0.4));
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 var(--shade, rgba(0, 0, 0, 0.4));
+  }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--shade, rgba(0, 0, 0, 0.4));
+  }
+  .btn-sun {
+    @apply bg-sun text-night;
+    --shade: #b98300;
+  }
+  .btn-sky {
+    @apply bg-sky text-night;
+    --shade: #0f6fb8;
+  }
+  .btn-ghost {
+    @apply border-2 border-line bg-card text-white;
+    --shade: #05081c;
+  }
+  .panel {
+    @apply rounded-3xl border-2 border-line bg-card;
+    box-shadow: 0 8px 0 rgba(3, 5, 20, 0.6);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-navy px-3 py-1.5 font-display text-sm font-bold leading-none;
+  }
+  .title {
+    @apply font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl;
+  }
+}
+
+
+/* ---------- 3D layer ---------- */
+.text3d {
+  text-shadow:
+    0 1px 0 #c5c9ec, 0 2px 0 #aeb3de, 0 3px 0 #979dd0, 0 4px 0 #7f86c2, 0 5px 0 #6870b4, 0 6px 0 #525aa3,
+    0 16px 22px rgba(0, 0, 0, 0.6);
+}
+.text3d .text-sky { text-shadow: 0 1px 0 #2292e0, 0 2px 0 #1d83cb, 0 3px 0 #1974b5, 0 4px 0 #15659f, 0 5px 0 #11568a, 0 6px 0 #0d4774, 0 16px 22px rgba(0, 0, 0, 0.6); }
+.text3d .text-sun { text-shadow: 0 1px 0 #e6b019, 0 2px 0 #d09f14, 0 3px 0 #ba8e10, 0 4px 0 #a47d0c, 0 5px 0 #8e6c08, 0 6px 0 #785b05, 0 16px 22px rgba(0, 0, 0, 0.6); }
+
+[data-tilt] {
+  transition: transform 0.18s ease-out, border-color 0.2s;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.scene3d { perspective: 900px; }
+.layer { position: absolute; transform: translate3d(calc(var(--mx, 0) * var(--d, 20) * 1px), calc(var(--my, 0) * var(--d, 20) * 1px), 0); transition: transform 0.25s ease-out; }
+
+.cube { width: var(--s); height: var(--s); position: relative; transform-style: preserve-3d; animation: spin3d var(--t, 16s) linear infinite; }
+.cube i { position: absolute; inset: 0; border-radius: 16%; background: var(--c); border: 3px solid rgba(255, 255, 255, 0.4); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.28); }
+.cube i:nth-child(1) { transform: translateZ(calc(var(--s) / 2)); }
+.cube i:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.cube i:nth-child(3) { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.82); }
+.cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.82); }
+.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(1.15); }
+.cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.65); }
+
+.orb { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 30% 26%, #fff 0 5%, var(--c) 32%, rgba(0, 0, 0, 0.6) 125%); box-shadow: 0 34px 40px -20px rgba(0, 0, 0, 0.7); animation: bob var(--t, 6s) ease-in-out infinite; }
+
+.coin3d { width: var(--s); height: var(--s); border-radius: 50%; display: grid; place-items: center; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: calc(var(--s) * 0.55); color: #8a6200; background: radial-gradient(circle at 35% 30%, #fff3b8, #ffc629 45%, #d99a00); border: calc(var(--s) * 0.08) solid #e0a800; box-shadow: 0 20px 26px -12px rgba(0, 0, 0, 0.6); animation: flip var(--t, 5s) linear infinite; }
+
+@keyframes spin3d { from { transform: rotateX(-24deg) rotateY(0deg) rotateZ(8deg); } to { transform: rotateX(336deg) rotateY(360deg) rotateZ(8deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+@keyframes flip { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+
+.rise { opacity: 0; transform: perspective(900px) rotateX(18deg) translateY(50px); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.rise.in { opacity: 1; transform: none; }
+.rise.in[data-tilt] { transition: transform 0.18s ease-out, border-color 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cube, .orb, .coin3d { animation: none; }
+  .rise { opacity: 1; transform: none; transition: none; }
+  [data-tilt], .layer { transition: none; }
+}
