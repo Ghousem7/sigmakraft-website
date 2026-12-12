@@ -8,6 +8,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Search engines and AI answer engines that do not run JavaScript would
 // otherwise see an empty page. This adds metadata, structured data and a
 // plain-HTML copy of the main content, all built from src/content.js.
+// The copy is display:none so browsers never flash it before React mounts;
+// crawlers read the raw HTML and do not run CSS, so they still see it.
 function seo() {
   const org = {
     '@type': 'Organization',
@@ -41,7 +43,7 @@ function seo() {
   const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
 
   const fallback = `
-      <div style="max-width:48rem;margin:0 auto;padding:3rem 1rem">
+      <div style="display:none">
         <h1>${esc(SITE.name)}: independent game company</h1>
         <p>${esc(ABOUT_TEXT)}</p>
         <h2>Our games</h2>
