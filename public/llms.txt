@@ -14,6 +14,6 @@
 
 ## Pages
 
-- [Home](https://sigmakraft-website.vercel.app/): company overview, principles, FAQ and contact
-- [Privacy Policy](https://sigmakraft-website.vercel.app/legal/privacy-policy.html): how data is handled in all SigmaKraft Studios games
-- [Terms & Conditions](https://sigmakraft-website.vercel.app/legal/terms-and-conditions.html): terms for playing SigmaKraft Studios games
+- [Home](https://sigmakraftstudios.vercel.app/): company overview, principles, FAQ and contact
+- [Privacy Policy](https://sigmakraftstudios.vercel.app/legal/privacy-policy.html): how data is handled in all SigmaKraft Studios games
+- [Terms & Conditions](https://sigmakraftstudios.vercel.app/legal/terms-and-conditions.html): terms for playing SigmaKraft Studios games

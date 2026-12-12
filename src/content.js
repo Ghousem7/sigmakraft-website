@@ -4,7 +4,7 @@
 import { COMPANY } from './company.js'
 
 export const SITE = {
-  url: 'https://sigmakraft-website.vercel.app',
+  url: 'https://sigmakraftstudios.vercel.app',
   name: COMPANY.brand,
   title: 'SigmaKraft Studios | Independent Game Company in India',
   description:

@@ -19,4 +19,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://sigmakraft-website.vercel.app/sitemap.xml
+Sitemap: https://sigmakraftstudios.vercel.app/sitemap.xml
