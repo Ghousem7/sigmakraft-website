@@ -8,7 +8,7 @@ const NAMES = WEB_GAMES.map((g) => g.name)
 const LIST = `${NAMES.slice(0, -1).join(', ')} and ${NAMES.at(-1)}`
 
 export const SITE = {
-  url: 'https://sigmakraft-website.vercel.app',
+  url: 'https://sigmakraftstudios.vercel.app',
   name: COMPANY.brand,
   title: 'SigmaKraft Studios | Free Browser Games to Play Online',
   description:
