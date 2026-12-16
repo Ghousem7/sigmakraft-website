@@ -3,9 +3,11 @@ import { Building2, Check, Clock, Coins, Gamepad2, Gem, HeartHandshake, Mail, Ma
 import StackGame from './StackGame.jsx'
 import { COMPANY, show, fullAddress } from './company.js'
 import { ABOUT_TEXT, FAQ } from './content.js'
+import { APPS, COMING, WEB_GAMES } from './games.js'
 
 const NAV = [
-  { label: 'About', href: '#about', icon: Gamepad2 },
+  { label: 'Games', href: '#games', icon: Gamepad2 },
+  { label: 'About', href: '#about', icon: HeartHandshake },
   { label: 'Rules', href: '#rules', icon: Star },
   { label: 'Bonus', href: '#bonus', icon: Zap },
   { label: 'HQ', href: '#hq', icon: Building2 },
@@ -13,8 +15,8 @@ const NAV = [
 
 const RULES = [
   { icon: Gem, title: 'Polished visuals', text: 'Clean, beautiful games with a premium feel in every screen and animation.', tone: 'text-sky' },
-  { icon: HeartHandshake, title: 'Honest monetization', text: 'No forced ads interrupting your play. Rewarded videos are always your choice.', tone: 'text-pink' },
-  { icon: Clock, title: 'Worth your time', text: 'Gameplay with real thought behind it, and no timers pushing you to rush.', tone: 'text-sun' },
+  { icon: HeartHandshake, title: 'Honest monetization', text: 'Free to play. Ads pay for the games, and reward videos are always your choice.', tone: 'text-pink' },
+  { icon: Clock, title: 'Worth your time', text: 'Gameplay with real thought behind it: easy to start, and fun to get better at.', tone: 'text-sun' },
   { icon: ShieldCheck, title: 'Private by design', text: 'No accounts and no servers holding your data. Your progress stays on your device.', tone: 'text-lime' },
 ]
 
@@ -25,6 +27,7 @@ const LEGAL = [
 
 const QUESTS = [
   { id: 'start', title: 'Press Start', hint: 'Hit the big yellow button' },
+  { id: 'play', title: 'Player One', hint: 'Open one of our games' },
   { id: 'about', title: 'Know the Crew', hint: 'Read about our company' },
   { id: 'bonus', title: 'Bonus Round', hint: 'Play the bonus stage once' },
   { id: 'stacker', title: 'Stacker', hint: 'Stack 5 blocks in the bonus stage' },
@@ -209,11 +212,11 @@ function Hero({ game }) {
             <span className="text-sun">Kraft</span> world
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-xl text-white/80 lg:mx-0">
-            We make and publish our own games: polished, fair, and worth your time. Explore our world, finish the
-            quests, and get to know us.
+            We make our own games, and {WEB_GAMES.length} of them are ready to play in your browser. Pick one, press play,
+            and have fun. Nothing to download.
           </p>
           <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <a href="#about" onClick={() => game.award('start')} className="btn btn-sun !px-10 !py-5 !text-2xl">
+            <a href="#games" onClick={() => game.award('start')} className="btn btn-sun !px-10 !py-5 !text-2xl">
               <Play className="h-6 w-6 fill-current" aria-hidden="true" /> Press Start
             </a>
             <a href="#bonus" className="btn btn-ghost">
@@ -237,6 +240,65 @@ function Hero({ game }) {
   )
 }
 
+function Games({ game }) {
+  const open = () => game.award('play')
+  return (
+    <section id="games" className="border-y-2 border-line bg-navy/70 py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <LevelTag n="1">Our games</LevelTag>
+        <h2 className="title text3d mt-5">Pick a game and play</h2>
+        <p className="mt-4 max-w-2xl text-lg text-white/75">
+          All free, on phone and computer. Play opens the game on GamePix. Our Android apps are further down.
+        </p>
+        <ul className="mt-10 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          {WEB_GAMES.map((g) => (
+            <li key={g.slug} className="flex flex-col">
+              <a href={g.page} data-tilt="10" className="block overflow-hidden rounded-3xl border-2 border-line hover:border-sun">
+                <img src={g.img('card.jpg')} alt={`${g.name}, a ${g.kind}`} width="640" height="360" loading="lazy" className="aspect-video w-full object-cover" />
+              </a>
+              <h3 className="mt-4 font-display text-2xl font-extrabold leading-tight">
+                <a href={g.page} className="hover:text-sun">{g.name}</a>
+              </h3>
+              <p className="mb-4 mt-1 flex-1 text-white/75">{g.tagline}</p>
+              <div className="flex items-center gap-4">
+                <a href={g.play} target="_blank" rel="noopener" onClick={open} className="btn btn-sun !px-6 !py-3" aria-label={`Play ${g.name} on GamePix`}>
+                  <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Play
+                </a>
+                <a href={g.page} className="font-display text-lg font-bold text-white/75 hover:text-sun" aria-label={`Video and how to play ${g.name}`}>Watch video</a>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <h3 id="android" className="mt-16 scroll-mt-24 font-display text-3xl font-extrabold leading-tight sm:text-4xl">On your Android phone</h3>
+        <ul className="mt-7 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {APPS.map((g) => (
+            <li key={g.slug} className="flex flex-col">
+              <a href={g.page} data-tilt="10" className="block overflow-hidden rounded-3xl border-2 border-line hover:border-sun">
+                <img src={g.img('card.jpg')} alt={`${g.name}, a ${g.kind}`} width="640" height="360" loading="lazy" className="aspect-video w-full object-cover" />
+              </a>
+              <h4 className="mt-4 font-display text-2xl font-extrabold leading-tight">
+                <a href={g.page} className="hover:text-sun">{g.name}</a>
+              </h4>
+              <p className="mb-4 mt-1 flex-1 text-white/75">{g.tagline}</p>
+              <a href={g.play} target="_blank" rel="noopener" onClick={open} className="btn btn-sun self-start !px-6 !py-3">
+                <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Get it on Google Play
+              </a>
+            </li>
+          ))}
+          {COMING.map((g) => (
+            <li key={g.slug} className="flex flex-col">
+              <img src={`/games/${g.slug}/card.jpg`} alt="" width="640" height="360" loading="lazy" className="aspect-video w-full rounded-3xl border-2 border-line object-cover" />
+              <h4 className="mt-4 font-display text-2xl font-extrabold leading-tight">{g.name}</h4>
+              <p className="mb-4 mt-1 flex-1 text-white/75">{g.tagline}</p>
+              <p className="py-2.5 font-display text-lg font-bold text-sky">Coming soon to Google Play</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 function useSeen(onSeen) {
   const ref = useRef(null)
   useEffect(() => {
@@ -251,7 +313,7 @@ function useSeen(onSeen) {
 
 const ABOUT = [
   { icon: Gamepad2, tone: 'text-sky', title: 'What we make', text: 'Premium casual games for mobile and the web: easy to pick up, satisfying to master, and polished in every detail.' },
-  { icon: HeartHandshake, tone: 'text-pink', title: 'How we play fair', text: 'Our games are free to play, with no forced ads interrupting you, no account to create, and your progress kept private on your own device.' },
+  { icon: HeartHandshake, tone: 'text-pink', title: 'How we play fair', text: 'Our games are free to play, with no account to create. Ads pay for them, and your progress is kept on your own device.' },
   { icon: Zap, tone: 'text-sun', title: 'Where we are going', text: 'We are a young company at the start of our journey, building a growing catalogue of original games under the SigmaKraft name.' },
 ]
 
@@ -262,7 +324,7 @@ function About({ game }) {
   return (
     <section id="about" className="py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <LevelTag n="1">About us</LevelTag>
+        <LevelTag n="2">About us</LevelTag>
         <h2 className="title text3d mt-5">We are a game company</h2>
         <p className="mt-4 max-w-3xl text-lg text-white/75">{ABOUT_TEXT}</p>
         <div ref={ref} className="mt-10 grid gap-6 md:grid-cols-3">
@@ -291,7 +353,7 @@ function Bonus({ game }) {
     <section id="bonus" className="border-y-2 border-line bg-navy/70 py-16 lg:py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
         <div>
-          <LevelTag n="3">Bonus stage</LevelTag>
+          <LevelTag n="4">Bonus stage</LevelTag>
           <h2 className="title text3d mt-5">Stack it. Earn coins.</h2>
           <p className="mt-4 text-lg text-white/75">
             A quick mini-game made just for this website. Tap to drop each block on the tower. Every block you stack
@@ -325,7 +387,7 @@ function Rules() {
   return (
     <section id="rules" className="py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <LevelTag n="2">House rules</LevelTag>
+        <LevelTag n="3">House rules</LevelTag>
         <h2 className="title text3d mt-5">How we make games</h2>
         <p className="mt-4 max-w-2xl text-lg text-white/75">
           SigmaKraft Studios is dedicated to premium casual games that respect the player. These four rules go into
@@ -382,7 +444,7 @@ function Hq({ game }) {
   return (
     <section id="hq" className="border-t-2 border-line bg-navy/70 py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <LevelTag n="4">Headquarters</LevelTag>
+        <LevelTag n="5">Headquarters</LevelTag>
         <h2 className="title text3d mt-5">Who is behind the games</h2>
         <p className="mt-4 max-w-3xl text-lg text-white/75">
           {COMPANY.brand} is an independent game company based in India. We make and publish our own original games
@@ -444,7 +506,7 @@ function Faq() {
   return (
     <section id="faq" className="py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <LevelTag n="5">Help desk</LevelTag>
+        <LevelTag n="6">Help desk</LevelTag>
         <h2 className="title text3d mt-5">Questions players ask</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {FAQ.map(({ q, a }) => (
@@ -563,7 +625,7 @@ function Toast({ toast }) {
 
 function MobileNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t-2 border-line bg-night md:hidden" aria-label="Mobile">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-line bg-night md:hidden" aria-label="Mobile">
       {NAV.map(({ label, href, icon: Icon }) => (
         <a key={href} href={href} className="flex flex-col items-center gap-1 py-3 font-display text-sm font-bold text-white/75 active:text-sun">
           <Icon className="h-6 w-6" aria-hidden="true" /> {label}
@@ -581,6 +643,7 @@ export default function App() {
       <Hud game={game} />
       <main>
         <Hero game={game} />
+        <Games game={game} />
         <About game={game} />
         <Rules />
         <Bonus game={game} />

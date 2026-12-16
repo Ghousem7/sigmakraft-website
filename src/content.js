@@ -2,24 +2,26 @@
 // (vite.config.js), which turns it into search-engine metadata, structured
 // data and a no-JavaScript fallback. Edit text here and both stay in sync.
 import { COMPANY } from './company.js'
+import { COMING, WEB_GAMES } from './games.js'
+
+const NAMES = WEB_GAMES.map((g) => g.name)
+const LIST = `${NAMES.slice(0, -1).join(', ')} and ${NAMES.at(-1)}`
 
 export const SITE = {
   url: 'https://sigmakraft-website.vercel.app',
   name: COMPANY.brand,
-  title: 'SigmaKraft Studios | Independent Game Company in India',
+  title: 'SigmaKraft Studios | Free Browser Games to Play Online',
   description:
-    'SigmaKraft Studios is an independent game company based in India that makes and publishes its own premium casual games for Android and the web, including Color Sort: Master Moves and Star Lift.',
+    'Play free browser games by SigmaKraft Studios, an independent game company in India: Puffo Dash, Zoovator, Raybloom, Shellfort and more. No download needed.',
   image: '/logo.jpeg',
+  share: '/share.jpg',
 }
 
 export const ABOUT_TEXT =
   'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time.'
 
-// Only games named in our published legal pages belong here.
-export const GAMES = [
-  { name: 'Color Sort: Master Moves', platform: 'Android', genre: 'Puzzle', audience: 'General audience' },
-  { name: 'Star Lift', platform: 'Web browser', genre: 'Casual', audience: 'Ages 13 and older' },
-]
+// Not public yet, so without a link.
+export const GAMES = COMING.map((g) => ({ name: g.name, platform: 'Coming soon to Android', genre: g.genre }))
 
 export const FAQ = [
   {
@@ -28,11 +30,15 @@ export const FAQ = [
   },
   {
     q: 'Which games has SigmaKraft Studios made?',
-    a: 'Our games include Color Sort: Master Moves, a mobile game for Android, and Star Lift, a browser game played through web game platforms such as CrazyGames. We are growing our catalogue with new original titles.',
+    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle is on Google Play for Android. Block Bloom and Star Lift are in testing and come to Android next.`,
+  },
+  {
+    q: 'Where can I play SigmaKraft Studios games?',
+    a: 'Pick a game on this page and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android game Color Sort is on Google Play.',
   },
   {
     q: 'Are SigmaKraft Studios games free to play?',
-    a: 'Yes. Our games are free to play, with no forced ads interrupting you. Rewarded videos are always your choice.',
+    a: 'Yes. Our games are free to play. Ads pay for them: the browser games can show an ad at a break in the game, and reward videos are always your choice.',
   },
   {
     q: 'Do I need an account to play?',

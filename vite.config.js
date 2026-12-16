@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { COMPANY } from './src/company.js'
 import { ABOUT_TEXT, FAQ, GAMES, SITE } from './src/content.js'
-
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+import { esc, gamePage, gameSchema, ld } from './src/gamePage.js'
+import { ALL_GAMES, APPS, WEB_GAMES } from './src/games.js'
 
 // Search engines and AI answer engines that do not run JavaScript would
 // otherwise see an empty page. This adds metadata, structured data and a
@@ -24,27 +24,27 @@ function seo() {
   const graph = [
     org,
     { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, description: SITE.description, inLanguage: 'en', publisher: { '@id': org['@id'] } },
-    ...GAMES.map((g) => ({
-      '@type': 'VideoGame',
-      name: g.name,
-      gamePlatform: g.platform,
-      genre: g.genre,
-      publisher: { '@id': org['@id'] },
-      author: { '@id': org['@id'] },
-    })),
+    ...ALL_GAMES.map((g) => gameSchema(g, org['@id'])),
+    {
+      '@type': 'ItemList',
+      name: 'Games by SigmaKraft Studios',
+      itemListElement: ALL_GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE.url}${g.page}` })),
+    },
     {
       '@type': 'FAQPage',
       '@id': `${SITE.url}/#faq`,
       mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     },
   ]
-  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+  const jsonLd = ld(graph)
 
   const fallback = `
       <div style="max-width:48rem;margin:0 auto;padding:3rem 1rem">
         <h1>${esc(SITE.name)}: independent game company</h1>
         <p>${esc(ABOUT_TEXT)}</p>
         <h2>Our games</h2>
+        ${WEB_GAMES.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Play ${esc(g.name)} on GamePix</a></p>`).join('\n        ')}
+        ${APPS.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Get ${esc(g.short)} on Google Play</a></p>`).join('')}
         <ul>${GAMES.map((g) => `<li>${esc(g.name)} (${esc(g.platform)})</li>`).join('')}</ul>
         <h2>Frequently asked questions</h2>
         ${FAQ.map(({ q, a }) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n        ')}
@@ -69,13 +69,15 @@ function seo() {
           meta({ property: 'og:title', content: SITE.title }),
           meta({ property: 'og:description', content: SITE.description }),
           meta({ property: 'og:url', content: `${SITE.url}/` }),
-          meta({ property: 'og:image', content: `${SITE.url}${SITE.image}` }),
-          meta({ property: 'og:image:alt', content: 'SigmaKraft Studios logo' }),
+          meta({ property: 'og:image', content: `${SITE.url}${SITE.share}` }),
+          meta({ property: 'og:image:width', content: '1200' }),
+          meta({ property: 'og:image:height', content: '630' }),
+          meta({ property: 'og:image:alt', content: 'Eight free browser games by SigmaKraft Studios' }),
           meta({ property: 'og:locale', content: 'en_IN' }),
-          meta({ name: 'twitter:card', content: 'summary' }),
+          meta({ name: 'twitter:card', content: 'summary_large_image' }),
           meta({ name: 'twitter:title', content: SITE.title }),
           meta({ name: 'twitter:description', content: SITE.description }),
-          meta({ name: 'twitter:image', content: `${SITE.url}${SITE.image}` }),
+          meta({ name: 'twitter:image', content: `${SITE.url}${SITE.share}` }),
           { tag: 'script', attrs: { type: 'application/ld+json' }, children: jsonLd, injectTo: 'head' },
         ],
       }
@@ -83,7 +85,31 @@ function seo() {
   }
 }
 
+// One page per game, plus the sitemap and llms.txt, so they never fall out of step.
+function gamePages() {
+  return {
+    name: 'sigmakraft-game-pages',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const g = ALL_GAMES.find((x) => req.url.split('?')[0].replace(/\/?$/, '/') === x.page)
+        if (!g) return next()
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.end(gamePage(g, '/src/index.css?direct'))
+      })
+    },
+    generateBundle(_, bundle) {
+      const css = Object.keys(bundle).find((f) => f.endsWith('.css'))
+      const add = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
+      ALL_GAMES.forEach((g) => add(`${g.page.slice(1)}index.html`, gamePage(g, `/${css}`)))
+      const day = new Date().toISOString().slice(0, 10)
+      const paths = ['/', ...ALL_GAMES.map((g) => g.page), '/legal/privacy-policy.html', '/legal/terms-and-conditions.html']
+      add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`)
+      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## Coming soon\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), seo()],
+  plugins: [react(), seo(), gamePages()],
 })
