@@ -1,9 +1,40 @@
 {
   "redirects": [
-    { "source": "/legal/privacy-policy-star-lift.html", "destination": "/legal/privacy-policy.html", "permanent": false },
-    { "source": "/legal/terms-and-conditions-star-lift.html", "destination": "/legal/terms-and-conditions.html", "permanent": false },
-    { "source": "/legal/about.html", "destination": "/", "permanent": false },
-    { "source": "/privacy", "destination": "/legal/privacy-policy.html", "permanent": false },
-    { "source": "/terms", "destination": "/legal/terms-and-conditions.html", "permanent": false }
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "sigmakraft-website.vercel.app"
+        }
+      ],
+      "destination": "https://sigmakraftstudios.vercel.app/$1",
+      "permanent": true
+    },
+    {
+      "source": "/legal/privacy-policy-star-lift.html",
+      "destination": "/legal/privacy-policy.html",
+      "permanent": false
+    },
+    {
+      "source": "/legal/terms-and-conditions-star-lift.html",
+      "destination": "/legal/terms-and-conditions.html",
+      "permanent": false
+    },
+    {
+      "source": "/legal/about.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/privacy",
+      "destination": "/legal/privacy-policy.html",
+      "permanent": false
+    },
+    {
+      "source": "/terms",
+      "destination": "/legal/terms-and-conditions.html",
+      "permanent": false
+    }
   ]
 }
