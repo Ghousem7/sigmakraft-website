@@ -33,15 +33,20 @@ export function usePlayer() {
   const [toast, setToast] = useState(null)
   const ref = useRef(player)
   const timer = useRef(0)
+  const saver = useRef(0)
 
   const commit = useCallback((next) => {
     ref.current = next
-    try {
-      window.localStorage.setItem(SAVE_KEY, JSON.stringify(next))
-    } catch {
-      // private mode: progress lasts until the tab closes
-    }
     setPlayer(next)
+    // Writing to disk for every single coin would make the drive stutter.
+    clearTimeout(saver.current)
+    saver.current = setTimeout(() => {
+      try {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(ref.current))
+      } catch {
+        // private mode: progress lasts until the tab closes
+      }
+    }, 500)
   }, [])
 
   const award = useCallback(

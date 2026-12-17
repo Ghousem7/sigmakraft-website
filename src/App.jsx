@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronsUp, Coins, Play, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import StackGame from './StackGame.jsx'
 import { COMPANY, show, fullAddress } from './company.js'
@@ -20,6 +20,7 @@ const STOPS = [
   { slug: 'hq', id: 'hq', word: 'Finish!', label: 'Contact' },
 ].map((s) => ({ ...s, ...COLORS[s.slug] }))
 const LAST = STOPS.length - 1
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const at = (id) => STOPS.findIndex((s) => s.id === id)
 
 const RULES = [
@@ -56,10 +57,14 @@ function Game({ g, active, onPlay }) {
   useEffect(() => {
     const v = video.current
     if (!v) return
-    if (active) {
+    if (!active) return v.pause()
+    // Wait until the car has parked: starting a video mid-drive costs frames.
+    const t = setTimeout(() => {
+      if (window.innerWidth < 768) return
       if (!v.src) v.src = g.img('gameplay.mp4')
       v.play().catch(() => {})
-    } else v.pause()
+    }, 900)
+    return () => clearTimeout(t)
   }, [active, g])
   return (
     <>
@@ -278,6 +283,29 @@ function QuestLog({ game, close }) {
   )
 }
 
+// One stop. It only draws again when it becomes the current stop or stops being it.
+const Stop = memo(function Stop({ s, active, flat, last, go, award, openBonus }) {
+  const card = s.game ? (
+    <Game g={s.game} active={active} onPlay={() => award('play')} />
+  ) : (
+    {
+      top: <Start go={go} />,
+      soon: <Soon />,
+      about: <Studio />,
+      bonus: <Bonus open={openBonus} />,
+      faq: <Faq />,
+      hq: <Hq go={go} onLegal={() => award('fineprint')} />,
+    }[s.id]
+  )
+  return (
+    <section id={s.id} aria-label={s.label} className={last ? 'h-[100svh]' : 'h-[135svh]'} style={flat ? { background: s.bg } : undefined}>
+      <div className="sticky top-0 flex h-[100svh] items-end justify-center px-3 pb-[5.25rem] md:items-center md:justify-start md:px-[5vw] md:pb-6">
+        <div className="card">{card}</div>
+      </div>
+    </section>
+  )
+})
+
 /* ---------- The page ---------- */
 export default function App() {
   const game = usePlayer()
@@ -291,11 +319,29 @@ export default function App() {
   const [mode, setMode] = useState('loading')
   const [panel, setPanel] = useState(null)
   const [sound, setSnd] = useState(false)
+  const bar = useRef(null)
+  const glide = useRef(null)
+  const keys = useRef(0)
 
+  // Rolls the page to a stop. Any touch, wheel or key takes over at once.
   const go = useCallback((i) => {
     const n = Math.max(0, Math.min(LAST, i))
-    const el = mainRef.current.children[n]
-    window.scrollTo({ top: el.offsetTop, behavior: Math.abs(n - stopRef.current) < 2 ? 'smooth' : 'instant' })
+    const to = mainRef.current.children[n].offsetTop
+    const from = window.scrollY
+    glide.current?.()
+    if (Math.abs(n - stopRef.current) > 1 || calm()) return window.scrollTo({ top: to, behavior: 'instant' })
+    const time = Math.min(1100, 350 + Math.abs(to - from) * 0.7)
+    const t0 = performance.now()
+    let raf = requestAnimationFrame(function roll(now) {
+      const k = Math.min(1, Math.max(0, (now - t0) / time))
+      window.scrollTo({ top: from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2), behavior: 'instant' })
+      raf = requestAnimationFrame(roll)
+      if (k === 1) glide.current()
+    })
+    glide.current = () => {
+      cancelAnimationFrame(raf)
+      glide.current = null
+    }
   }, [])
   const jump = useCallback(() => {
     if (world.current?.jump()) sfx.jump()
@@ -306,6 +352,40 @@ export default function App() {
   useEffect(() => {
     const sections = [...mainRef.current.children]
     const cards = sections.map((s) => s.querySelector('.card'))
+    let before = window.scrollY
+    let forward = true
+    let idle = 0
+    let held = false
+    // Never leave anyone standing on the empty road between two stops.
+    const settle = () => {
+      if (glide.current || held || keys.current) return
+      const y = window.scrollY
+      const i = sections.findLastIndex((s) => s.offsetTop <= y + 1)
+      if (i < 0 || i === LAST) return
+      const drive = window.innerHeight
+      const t = (y - sections[i].offsetTop - (sections[i].offsetHeight - drive)) / drive
+      if (t > 0.01) go(t > (forward ? 0.12 : 0.88) ? i + 1 : i)
+    }
+    const later = () => {
+      clearTimeout(idle)
+      idle = setTimeout(settle, 260)
+    }
+    const take = () => glide.current?.()
+    const press = () => {
+      take()
+      held = true
+    }
+    const release = () => {
+      held = false
+      later()
+    }
+    const scrolled = () => {
+      const y = window.scrollY
+      if (y !== before) forward = y > before
+      before = y
+      read()
+      later()
+    }
     const read = () => {
       const y = window.scrollY
       let i = sections.findLastIndex((s) => s.offsetTop <= y + 1)
@@ -318,6 +398,8 @@ export default function App() {
       world.current?.setProgress(p)
       cards.forEach((c, k) => {
         const v = Math.max(0, 1 - Math.abs(p - k) * 2.6)
+        if (c.was === v) return
+        c.was = v
         c.style.opacity = v
         c.style.pointerEvents = v > 0.5 ? 'auto' : 'none'
       })
@@ -330,7 +412,11 @@ export default function App() {
       }
     }
     read()
-    window.addEventListener('scroll', read, { passive: true })
+    window.addEventListener('scroll', scrolled, { passive: true })
+    window.addEventListener('wheel', take, { passive: true })
+    window.addEventListener('touchstart', press, { passive: true })
+    window.addEventListener('touchend', release, { passive: true })
+    window.addEventListener('touchcancel', release, { passive: true })
     window.addEventListener('resize', read)
     const id = window.location.hash.slice(1)
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
@@ -340,6 +426,8 @@ export default function App() {
       .then(async (m) => {
         const w = await m.createWorld(canvasRef.current, {
           stops: STOPS,
+          onProgress: (v) => bar.current && (bar.current.style.transform = `scaleX(${v})`),
+          onLost: (lost) => setMode(lost ? 'flat' : 'ready'),
           onCoin() {
             sfx.coin()
             addCoins(1)
@@ -364,12 +452,17 @@ export default function App() {
       .catch(() => !gone && setMode('flat'))
     return () => {
       gone = true
-      window.removeEventListener('scroll', read)
+      clearTimeout(idle)
+      window.removeEventListener('scroll', scrolled)
+      window.removeEventListener('wheel', take)
+      window.removeEventListener('touchstart', press)
+      window.removeEventListener('touchend', release)
+      window.removeEventListener('touchcancel', release)
       window.removeEventListener('resize', read)
       world.current?.dispose()
       world.current = null
     }
-  }, [award, addCoins])
+  }, [award, addCoins, go])
 
   // Arrow keys drive while held, Space jumps.
   useEffect(() => {
@@ -387,7 +480,8 @@ export default function App() {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const d = { ArrowRight: 1, d: 1, ArrowLeft: -1, a: -1 }[e.key]
       if (d) {
-        dir = d
+        glide.current?.()
+        dir = keys.current = d
         if (!raf) {
           last = performance.now()
           raf = requestAnimationFrame(roll)
@@ -398,7 +492,11 @@ export default function App() {
         if (!e.repeat) jump()
       }
     }
-    const up = () => (dir = 0)
+    const up = () => {
+      if (!dir) return
+      dir = keys.current = 0
+      window.dispatchEvent(new Event('scroll')) // park at the nearest stop
+    }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', up)
@@ -410,18 +508,12 @@ export default function App() {
     }
   }, [jump, panel])
 
-  const onPlay = () => award('play')
-  const card = (s, i) => {
-    if (s.game) return <Game g={s.game} active={i === stop} onPlay={onPlay} />
-    return {
-      top: <Start go={go} />,
-      soon: <Soon />,
-      about: <Studio />,
-      bonus: <Bonus open={() => setPanel('bonus')} />,
-      faq: <Faq />,
-      hq: <Hq go={go} onLegal={() => award('fineprint')} />,
-    }[s.id]
-  }
+  // Two 3D scenes at once would make both of them stutter.
+  useEffect(() => {
+    world.current?.pause(panel === 'bonus')
+  }, [panel])
+
+  const openBonus = useCallback(() => setPanel('bonus'), [])
 
   return (
     <>
@@ -437,14 +529,15 @@ export default function App() {
         }}
         openQuests={() => setPanel('quests')}
       />
-      {mode === 'loading' && <p role="status" className="hud fixed left-1/2 top-[28svh] -translate-x-1/2 md:left-[70%] md:top-1/2">Loading the toys</p>}
+      {mode === 'loading' && (
+        <div role="status" className="hud fixed left-1/2 top-[28svh] -translate-x-1/2 flex-col !gap-2 !rounded-3xl !px-6 !py-4 md:left-[70%] md:top-[45%]">
+          Loading the toys
+          <span className="block h-3 w-40 overflow-hidden rounded-full bg-ink/15"><span ref={bar} className="block h-full origin-left rounded-full bg-sky transition-transform duration-200" style={{ transform: 'scaleX(0)' }} /></span>
+        </div>
+      )}
       <main ref={mainRef} className="pointer-events-none relative">
         {STOPS.map((s, i) => (
-          <section key={s.slug} id={s.id} aria-label={s.label} className={i === LAST ? 'h-[100svh]' : 'h-[170svh]'} style={mode === 'flat' ? { background: s.bg } : undefined}>
-            <div className="sticky top-0 flex h-[100svh] items-end justify-center px-3 pb-[5.25rem] md:items-center md:justify-start md:px-[5vw] md:pb-6">
-              <div className="card">{card(s, i)}</div>
-            </div>
-          </section>
+          <Stop key={s.slug} s={s} active={i === stop && !panel} flat={mode === 'flat'} last={i === LAST} go={go} award={award} openBonus={openBonus} />
         ))}
       </main>
       <Controls stop={stop} go={go} jump={jump} />

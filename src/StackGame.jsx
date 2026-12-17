@@ -36,8 +36,10 @@ export default function StackGame({ onStart, onOver }) {
         if (!e.isIntersecting) return
         io.disconnect()
         import('./three/stack.js')
-          .then((m) => {
-            if (!gone) stack.current = m.createStack(canvas, { onState })
+          .then(async (m) => {
+            const s = await m.createStack(canvas, { onState })
+            if (gone) s.dispose()
+            else stack.current = s
           })
           .catch(() => setBroken(true))
       },

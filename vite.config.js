@@ -62,6 +62,7 @@ function seo() {
       const early = Object.values(bundle).flatMap((f) => {
         if (f.type === 'chunk' && ['world', 'stage'].includes(f.name)) return [{ tag: 'link', attrs: { rel: 'modulepreload', href: `/${f.fileName}` }, injectTo: 'head' }]
         if (/(bagel-fat-one-latin|onest-latin-wght).*woff2$/.test(f.fileName)) return [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f.fileName}`, crossorigin: '' }, injectTo: 'head' }]
+        if (/room.*bin$/.test(f.fileName)) return [{ tag: 'link', attrs: { rel: 'preload', as: 'fetch', href: `/${f.fileName}`, crossorigin: '' }, injectTo: 'head' }]
         return []
       })
       return {

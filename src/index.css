@@ -43,6 +43,7 @@ body {
     @apply max-h-[52svh] w-full max-w-[27rem] overflow-y-auto overscroll-auto rounded-[2rem] border-[3px] border-ink bg-white p-5 text-ink md:max-h-[calc(100svh-11rem)] md:p-7;
     box-shadow: 0 8px 0 #17143a;
     scrollbar-width: thin;
+    will-change: opacity;
   }
   .card-title {
     @apply text-balance font-display text-3xl leading-[0.98] md:text-[2.6rem];

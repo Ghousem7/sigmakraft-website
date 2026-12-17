@@ -1,5 +1,6 @@
 // The whole site as one toy world. The page scroll drives the car; every stop
 // on the road has a toy. Between the stops: coins, hills and walls to smash.
+import { bake, rehearse, single } from './bake.js'
 import { THREE, box, cyl } from './kit.js'
 import { BUILD } from './toys.js'
 import { EXTRA, coinMesh, kart, letters, scenery } from './extras.js'
@@ -10,6 +11,17 @@ const WHITE = new THREE.Color('#ffffff')
 const PARK = 0.6 // the car stops a little past the toy
 const { sin, cos, PI, min, max, abs, exp } = Math
 const SIZE = { sigmakraft: 0.95, moletrain: 0.92, 'tippy-boat': 0.95, soon: 0.95 }
+
+// Follows a target like a good camera: speeds up and slows down, never jerks.
+function follow(s, to, time, dt) {
+  const w = 2 / time
+  const k = w * dt
+  const e = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k)
+  const d = s.at - to
+  const t = (s.v + w * d) * dt
+  s.v = (s.v - w * t) * e
+  s.at = to + (d + t) * e
+}
 
 const roadZ = (x) => 3.3 + sin((x / GAP) * PI * 2) * 0.8
 // Every second gap has a hill, the others have a wall.
@@ -45,12 +57,12 @@ function roadMesh(from, to) {
   return g
 }
 
-export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
+export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke, onProgress, onLost }) {
   // Never wait long for the letter font: the world matters more.
   const font = document.fonts.load('200px "Bagel Fat One"', stops.map((s) => s.word).join(''))
   await Promise.race([font, new Promise((r) => setTimeout(r, 2500))]).catch(() => {})
   const renderer = makeRenderer(canvas)
-  const { scene, key } = makeScene(renderer, 12)
+  const { scene, key, ready } = makeScene(renderer, 12)
   scene.add(key.target)
   key.shadow.camera.far = 40
   key.shadow.camera.updateProjectionMatrix()
@@ -116,44 +128,73 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
     name.position.set(0, 5.3, -4.6)
     region.add(name)
     scenery(region, slug)
-    scene.add(region)
+    bake(region, rehearse(tick), [base, name, ...looks.map((l) => l.look)])
+    region.visible = false
     return { region, base, body, name, tick, looks, poke: 0 }
   }
-  const get = (i) => (made[i] ||= build(i))
+
+  // Only stops in view are part of the scene; the rest cost nothing at all.
+  const show = (s, on) => {
+    if (s.region.visible === on) return
+    s.region.visible = on
+    if (on) scene.add(s.region)
+    else scene.remove(s.region)
+  }
 
   /* ---------- Coins and walls ---------- */
   const coins = []
+  const brickGeo = box(new THREE.Group(), 0.5, 0.46, 0.55, '#ffffff', undefined, undefined, 0.08).geometry
+  const coinPart = single(coinMesh())
+  const coinPile = new THREE.InstancedMesh(coinPart.geometry, coinPart.material, 16)
+  coinPile.castShadow = true
+  coinPile.frustumCulled = false
+  scene.add(coinPile)
   const walls = []
   for (let g = 0; g < n - 1; g++) {
     for (let k = 0; k < 7; k++) {
       const x = (g + 0.26 + k * 0.08) * GAP
       // Over the wall the coins hang high: jump for them.
       const high = !hilly(g) && k > 1 && k < 5
-      coins.push({ x, y: roadY(x) + (high ? 2.7 : 0.95), z: roadZ(x), got: 0, mesh: null })
+      coins.push({ x, y: roadY(x) + (high ? 2.7 : 0.95), z: roadZ(x), got: 0 })
     }
     if (hilly(g)) continue
     const x = (g + 0.5) * GAP
     const bricks = []
     for (let i = 0; i < 12; i++) {
       const row = Math.floor(i / 4)
-      bricks.push({ home: new THREE.Vector3(x, 0.32 + row * 0.5, roadZ(x) - 0.87 + (i % 4) * 0.58 + (row % 2) * 0.1), v: new THREE.Vector3(), spin: new THREE.Vector3(), mesh: null })
+      const home = new THREE.Vector3(x, 0.32 + row * 0.5, roadZ(x) - 0.87 + (i % 4) * 0.58 + (row % 2) * 0.1)
+      bricks.push({ home, pos: home.clone(), rot: new THREE.Euler(), v: new THREE.Vector3(), spin: new THREE.Vector3() })
     }
-    walls.push({ x, hit: false, bricks, color: ['#f0334b', '#ff8a3d', '#1f9dff', '#8b5cf6'][walls.length % 4] })
+    const mesh = new THREE.InstancedMesh(brickGeo, new THREE.MeshStandardMaterial({ color: ['#f0334b', '#ff8a3d', '#1f9dff', '#8b5cf6'][walls.length % 4], roughness: 0.27 }), 12)
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.frustumCulled = false
+    scene.add(mesh)
+    walls.push({ x, hit: false, fresh: true, bricks, mesh })
   }
 
   /* ---------- Car ---------- */
   const car = new THREE.Group()
   const carTick = kart(car)
+  const carLooks = []
+  car.traverse((m) => m.userData.look && carLooks.push(m.userData.look))
+  bake(car, (look) => {
+    for (let t = 0; t < 4; t += 0.31) {
+      carTick(t, 0.1, t * 4, t % 1)
+      look()
+    }
+  }, carLooks)
   scene.add(car)
   let target = 0
   let x = PARK - 7 // it drives in from the left when the page opens
   let air = 0
   let vy = 0
   let speed = 0
+  const run = { at: x, v: 0 }
+  const cam = { at: 0, v: 0 }
+  let mouse = null
   let time = 0
   let wide = true
   let dist = 18
-  let camX = 0
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 }
 
   const stopFit = fit(canvas, renderer, (w, h) => {
@@ -162,19 +203,24 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
     const half = Math.tan((camera.fov * PI) / 360)
     dist = max(18.6, (wide ? 13.5 : 7.4) / (2 * half * camera.aspect))
     camera.updateProjectionMatrix()
-  })
+  }, () => scene.environment && renderer.render(scene, camera))
 
-  const stopRun = runWhileSeen(canvas, (dt) => {
+  let paused = false
+  let odd = false
+  renderer.shadowMap.autoUpdate = false
+  const frame = (dt) => {
+    if (paused) return
     stopFit.watch(dt)
     time += quiet ? 0 : dt
     const want = target * GAP + PARK
-    if (abs(want - x) > GAP * 1.7) {
-      x = want - Math.sign(want - x) * GAP * 0.7 // long trips skip the middle
-      camX = x
+    if (abs(want - run.at) > GAP * 1.7) {
+      run.at = want - Math.sign(want - run.at) * GAP * 0.7 // long trips skip the middle
+      cam.at = run.at - PARK
+      cam.v = run.v = 0
     }
-    const old = x
-    x += (want - x) * (1 - exp(-dt * (quiet ? 30 : 4.2)))
-    speed += ((x - old) / dt - speed) * min(1, dt * 10)
+    follow(run, want, quiet ? 0.02 : 0.32, dt)
+    x = run.at
+    speed = run.v
     if (air > 0 || vy > 0) {
       vy -= 24 * dt
       air = max(0, air + vy * dt)
@@ -199,12 +245,9 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
 
     for (let i = 0; i < n; i++) {
       const off = i - p
-      if (abs(off) > 1.05) {
-        if (made[i]) made[i].region.visible = false
-        continue
-      }
-      const s = get(i)
-      s.region.visible = true
+      const s = made[i]
+      show(s, abs(off) < 0.98)
+      if (!s.region.visible) continue
       s.poke = max(0, s.poke - dt / 1.5)
       const front = max(0, 1 - abs(off) * 2)
       s.base.rotation.y = -off * 0.9 + ptr.sx * 0.35 * front + sin(time * 0.6) * 0.1
@@ -217,39 +260,35 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
       })
     }
 
-    coins.forEach((c) => {
-      const near = abs(c.x - x) < GAP * 0.9
-      if (!near) {
-        if (c.mesh) c.mesh.visible = false
-        return
-      }
-      if (!c.mesh) scene.add((c.mesh = coinMesh()))
+    let shown = 0
+    for (const c of coins) {
+      if (abs(c.x - x) > GAP * 0.8 || c.got === 1) continue
       if (!c.got && abs(c.x - x) < 1.0 && abs(c.y - y - 0.8) < 1.15) {
         c.got = 0.001
         onCoin()
       }
       if (c.got) c.got = min(1, c.got + dt * 2.6)
-      c.mesh.visible = c.got < 1
-      c.mesh.position.set(c.x, c.y + sin(time * 3 + c.x) * 0.06 + c.got * 2.2, c.z)
-      c.mesh.rotation.y = time * 2.6 + c.x + c.got * 14
-      c.mesh.scale.setScalar(1 - c.got * 0.7)
-    })
+      if (shown === 16) continue
+      o.position.set(c.x, c.y + sin(time * 3 + c.x) * 0.06 + c.got * 2.2, c.z)
+      o.rotation.set(0, time * 2.6 + c.x + c.got * 14, 0)
+      o.scale.setScalar(1 - c.got * 0.7)
+      o.updateMatrix()
+      coinPile.setMatrixAt(shown++, o.matrix)
+    }
+    coinPile.count = shown
+    coinPile.instanceMatrix.needsUpdate = true
 
     walls.forEach((w) => {
-      const near = abs(w.x - x) < GAP
-      if (!near) {
+      w.mesh.visible = abs(w.x - x) < GAP * 0.85
+      if (!w.mesh.visible) {
         // Rebuild it while nobody is looking.
         if (w.hit) {
           w.hit = false
-          w.bricks.forEach((b) => b.mesh && (b.mesh.position.copy(b.home), b.mesh.rotation.set(0, 0, 0)))
+          w.fresh = true
+          w.bricks.forEach((b) => (b.pos.copy(b.home), b.rot.set(0, 0, 0)))
         }
-        w.bricks.forEach((b) => b.mesh && (b.mesh.visible = false))
         return
       }
-      w.bricks.forEach((b) => {
-        if (!b.mesh) b.mesh = box(scene, 0.5, 0.46, 0.55, w.color, b.home.toArray(), undefined, 0.08)
-        b.mesh.visible = true
-      })
       if (!w.hit && abs(w.x - x) < 1.35 && air < 1.35) {
         w.hit = true
         const dir = Math.sign(speed) || 1
@@ -260,30 +299,39 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
         })
         onSmash()
       }
-      if (!w.hit) return
-      w.bricks.forEach((b) => {
-        if (b.v.lengthSq() < 0.01) return
-        b.v.y -= 20 * dt
-        b.mesh.position.addScaledVector(b.v, dt)
-        b.mesh.rotation.x += b.spin.x * dt
-        b.mesh.rotation.y += b.spin.y * dt
-        b.mesh.rotation.z += b.spin.z * dt
-        if (b.mesh.position.y < 0.25) {
-          b.mesh.position.y = 0.25
-          if (b.v.y < -1.5) {
-            b.v.set(b.v.x * 0.6, -b.v.y * 0.38, b.v.z * 0.6)
-            b.spin.multiplyScalar(0.55)
-          } else {
-            b.v.set(0, 0, 0)
-            b.mesh.rotation.set(0, b.mesh.rotation.y, 0)
+      if (!w.hit && !w.fresh) return
+      w.fresh = false
+      w.bricks.forEach((b, i) => {
+        if (b.v.lengthSq() > 0.01) {
+          b.v.y -= 20 * dt
+          b.pos.addScaledVector(b.v, dt)
+          b.rot.x += b.spin.x * dt
+          b.rot.y += b.spin.y * dt
+          b.rot.z += b.spin.z * dt
+          if (b.pos.y < 0.25) {
+            b.pos.y = 0.25
+            if (b.v.y < -1.5) {
+              b.v.set(b.v.x * 0.6, -b.v.y * 0.38, b.v.z * 0.6)
+              b.spin.multiplyScalar(0.55)
+            } else {
+              b.v.set(0, 0, 0)
+              b.rot.set(0, b.rot.y, 0)
+            }
           }
         }
+        o.position.copy(b.pos)
+        o.rotation.copy(b.rot)
+        o.scale.setScalar(1)
+        o.updateMatrix()
+        w.mesh.setMatrixAt(i, o.matrix)
       })
+      w.mesh.instanceMatrix.needsUpdate = true
     })
 
     // At a stop the toy stands beside the text card; on a phone above it.
     const still = cos(min(0.5, abs(p - Math.round(p))) * PI)
-    camX += (x - PARK - (wide ? 3.1 * still : 0) + (1 - still) * 1.5 - camX) * (quiet ? 1 : 1 - exp(-dt * 6))
+    follow(cam, x - PARK - (wide ? 3.1 * still : 0) + (1 - still) * 1.5, quiet ? 0.02 : 0.2, dt)
+    const camX = cam.at
     const yaw = quiet ? 0 : 0.2 * cos(p * PI) * (wide ? 1 : 0.5) + ptr.sx * 0.05
     const view = 2 * dist * Math.tan((camera.fov * PI) / 360)
     const low = wide ? 2.4 : 3.1 - view * 0.21
@@ -292,19 +340,64 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
     key.position.set(camX - 5, 12, 10)
     key.target.position.set(camX + 1, 0, 0)
     floor.position.x = camX
+    renderer.shadowMap.needsUpdate = odd = !odd // shadows at half the pace look the same
     renderer.render(scene, camera)
-  })
 
-  const ray = new THREE.Raycaster()
-  const hit = (e) => {
-    const r = canvas.getBoundingClientRect()
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
-    if (ray.intersectObject(car, true).length) return 'car'
-    const h = ray.intersectObjects(made.filter((m) => m?.region.visible).map((m) => m.base), true)[0]
-    let q = h?.object
-    while (q && q.userData.i === undefined) q = q.parent
-    return q ? q.userData.i : null
+    if (mouse) {
+      const c = mouse.target === canvas && hit(mouse) !== null ? 'pointer' : ''
+      if (canvas.style.cursor !== c) canvas.style.cursor = c
+      mouse = null
+    }
   }
+
+  // What is under the pointer? Plain balls around the car and the toys are enough.
+  const ray = new THREE.Raycaster()
+  const zone = new THREE.Sphere()
+  const hit = (e) => {
+    ray.setFromCamera(new THREE.Vector2((e.clientX / canvas.clientWidth) * 2 - 1, 1 - (e.clientY / canvas.clientHeight) * 2), camera)
+    zone.center.copy(car.position).y += 0.9
+    zone.radius = 1.35
+    if (ray.ray.intersectsSphere(zone)) return 'car'
+    const i = made.findIndex((s, k) => s.region.visible && ray.ray.intersectsSphere(zone.set(zone.center.set(k * GAP, 2.2, -1.9), 2.4)))
+    return i < 0 ? null : i
+  }
+
+  /* ---------- Get everything ready before the curtain opens ---------- */
+  const breath = () => new Promise((r) => setTimeout(r, 0))
+  // Resolves when the graphics chip has really finished what it was given.
+  const gl = renderer.getContext()
+  const limit = performance.now() + 20000
+  const settled = async () => {
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+    do await new Promise((r) => setTimeout(r, 8))
+    while (sync && gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.UNSIGNALED && performance.now() < limit)
+    gl.deleteSync(sync)
+  }
+  await ready
+  for (let i = 0; i < n; i++) {
+    made[i] = build(i)
+    renderer.compile(made[i].region, camera, scene) // goes on in the background
+    onProgress((i + 1) / n * 0.6)
+    await breath()
+  }
+  // Let the graphics driver prepare all materials in the background...
+  await renderer.compileAsync(scene, camera)
+  onProgress(0.8)
+  // ...and send each stop to the graphics chip once, so no stop stutters later.
+  for (let i = 0; i < n; i++) {
+    made.forEach((s, k) => show(s, k === i))
+    renderer.shadowMap.needsUpdate = true
+    camera.position.set(i * GAP, 7, dist)
+    camera.lookAt(i * GAP, 2.4, 0)
+    key.position.set(i * GAP - 5, 12, 10)
+    key.target.position.set(i * GAP + 1, 0, 0)
+    renderer.render(scene, camera)
+    await settled()
+    onProgress(0.8 + ((i + 1) / n) * 0.2)
+  }
+
+  const stopRun = runWhileSeen(canvas, frame)
   const off = []
   const on = (el, ev, fn) => {
     el.addEventListener(ev, fn, { passive: true })
@@ -312,6 +405,7 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
   }
   const api = {
     setProgress: (p) => (target = p),
+    pause: (on) => (paused = on),
     jump() {
       if (air) return false
       vy = 9.4
@@ -319,7 +413,7 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
       return true
     },
     poke(i) {
-      const s = get(i)
+      const s = made[i]
       if (s.poke < 0.35) s.poke = 1
       onPoke(i)
     },
@@ -334,8 +428,10 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke }) {
     if (e.pointerType !== 'mouse') return
     ptr.x = (e.clientX / window.innerWidth) * 2 - 1
     ptr.y = (e.clientY / window.innerHeight) * 2 - 1
-    canvas.style.cursor = e.target === canvas && hit(e) !== null ? 'pointer' : ''
+    mouse = e
   })
+  on(canvas, 'webglcontextlost', () => onLost(true))
+  on(canvas, 'webglcontextrestored', () => onLost(false))
   on(canvas, 'click', (e) => {
     const h = hit(e)
     if (h === 'car') api.jump()

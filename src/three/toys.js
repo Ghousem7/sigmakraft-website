@@ -153,6 +153,7 @@ function raybloom(g) {
   const sun = group(g, [-1.75, 2.95, -0.6])
   ball(sun, 0.5, mat('#ffd02e', { emissive: '#ffb300', emissiveIntensity: 0.45 }))
   for (let i = 0; i < 10; i++) cyl(sun, 0.01, 0.15, 0.34, mat('#ffb300', { emissive: '#ff9d00', emissiveIntensity: 0.4 }), [cos((i / 10) * PI * 2) * 0.72, sin((i / 10) * PI * 2) * 0.72, 0], [0, 0, (i / 10) * PI * 2 - PI / 2], 16)
+  const rays = sun.children.slice(1, 11)
   eyes(sun, 0.11, 0.16, [0, 0.08, 0.44], 0.2)
   smile(sun, 0.12, [0, -0.06, 0.48], undefined, 0.025)
   const glow = new THREE.MeshBasicMaterial({ color: '#fff6b0', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
@@ -169,7 +170,7 @@ function raybloom(g) {
   return (t, k) => {
     const b = arc(1 - k)
     glow.opacity = min(1, b * 1.6) * 0.95
-    sun.children.forEach((c, i) => i > 0 && i < 11 && c.scale.setScalar(1 + sin(t * 3 + i) * 0.1 + b * 0.5))
+    rays.forEach((c, i) => c.scale.setScalar(1 + sin(t * 3 + i) * 0.1 + b * 0.5))
     const open = 0.86 + sin(t * 1.5) * 0.04 + b * 0.5
     petals.forEach((p, i) => {
       p.scale.setScalar(open)
@@ -497,17 +498,17 @@ function colorsort(g) {
     const r = R - 0.07
     ball(t, r, cols[0], [0, r + 0.07, 0], [1, 1, 1])
     cyl(t, r, r, 0.75, cols[0], [0, r + 0.44, 0])
-    const top = cyl(t, r, r, 1.1, cols[1], [0, r + 1.36, 0])
-    return [t, top]
+    cyl(t, r, r, 1.1, cols[1], [0, r + 1.36, 0])
+    return [t]
   })
-  crown(g, 0.42, [0, 3.62, 0.25])
+  const top = crown(g, 0.42, [0, 3.62, 0.25])
   return (t, k) => {
     tubes.forEach(([o], i) => {
       const d = min(1, max(0, (1 - k) * 1.7 - i * 0.22))
       o.position.y = 0.1 + (k > 0 ? arc(d) * 0.65 : 0)
       o.rotation.z = sin(t * 1.3 + i) * 0.025 + (k > 0 ? sin(d * PI * 2) * 0.22 : 0)
     })
-    g.children.at(-1).position.y = 3.68 + sin(t * 2) * 0.05 + arc(1 - k) * 0.8
+    top.position.y = 3.68 + sin(t * 2) * 0.05 + arc(1 - k) * 0.8
   }
 }
 

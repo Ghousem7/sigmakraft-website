@@ -1,5 +1,6 @@
 // Everything in the world that is not a game toy: the car, the stops after the
 // games, roadside things and the big standing letters.
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { THREE, add, ball, box, crown, cyl, eyes, gem, group, mat, ring, smile, tube } from './kit.js'
 import { BUILD } from './toys.js'
 
@@ -266,12 +267,10 @@ export function letters(text, { side = '#17143a', front = '#ffffff', height = 1.
   const geo = new THREE.PlaneGeometry((h * w) / 250, h)
   const g = new THREE.Group()
   const N = 9
-  for (let i = 0; i < N; i++) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: i === N - 1 ? front : side, alphaTest: 0.5, toneMapped: false, side: THREE.DoubleSide }))
-    m.position.z = i * 0.045
-    g.add(m)
-  }
-  g.userData.h = h
+  const look = (color) => new THREE.MeshBasicMaterial({ map: tex, color, alphaTest: 0.5, toneMapped: false })
+  const layers = Array.from({ length: N - 1 }, (_, i) => geo.clone().translate(0, 0, i * 0.045))
+  g.add(new THREE.Mesh(mergeGeometries(layers), look(side)))
+  g.add(new THREE.Mesh(geo.translate(0, 0, (N - 1) * 0.045), look(front)))
   return g
 }
 

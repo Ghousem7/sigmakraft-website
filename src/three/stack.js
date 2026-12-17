@@ -7,9 +7,9 @@ const SIZE = 3
 const SNAP = 0.14
 const COLORS = ['#1f9dff', '#ffcf33', '#ff5c8a', '#35c98b', '#ff8a3d', '#8b5cf6', '#5cc8ff', '#f0334b']
 
-export function createStack(canvas, { onState }) {
+export async function createStack(canvas, { onState }) {
   const renderer = makeRenderer(canvas)
-  const { scene, key } = makeScene(renderer, 7)
+  const { scene, key, ready } = makeScene(renderer, 7)
   scene.add(key.target)
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
   const tower = new THREE.Group()
@@ -89,6 +89,7 @@ export function createStack(canvas, { onState }) {
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   })
+  await ready
   const stopRun = runWhileSeen(canvas, (dt) => {
     if (cur && phase === 'playing') {
       const mid = blocks.at(-1)[cur.axis]
