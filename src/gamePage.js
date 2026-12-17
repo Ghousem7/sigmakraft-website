@@ -2,6 +2,7 @@
 // so search engines and AI assistants read the full page without JavaScript.
 import { SITE } from './content.js'
 import { ALL_GAMES } from './games.js'
+import { COLORS, textOn } from './palette.js'
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 export const ld = (graph) => JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
@@ -26,10 +27,12 @@ export const gameSchema = (g, org) => ({
   author: { '@id': org },
 })
 
-const playButton = (g, cls = '') =>
-  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-sun !px-9 !py-5 !text-2xl ${cls}">${g.app ? 'Get it on Google Play' : `▶ Play ${esc(g.name)}`}</a>`
+const playButton = (g) =>
+  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-ink !px-9 !py-5 !text-2xl">${g.app ? 'Get it on Google Play' : `▶ Play ${esc(g.name)}`}</a>`
 
-export function gamePage(g, css) {
+export function gamePage(g, css, js) {
+  const { bg } = COLORS[g.slug]
+  const ink = textOn(g.slug)
   const url = `${SITE.url}${g.page}`
   const cover = `${SITE.url}${g.img('cover.jpg')}`
   const title = g.app ? `${g.name} | ${g.seoTitle} | SigmaKraft` : `${g.name}: ${g.seoTitle} | SigmaKraft`
@@ -69,7 +72,7 @@ export function gamePage(g, css) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080C26">
+<meta name="theme-color" content="${bg}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(g.desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -85,88 +88,82 @@ export function gamePage(g, css) {
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="${esc(g.name)} cover picture">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${css}">
+<script type="module" src="${js}"></script>
 <script type="application/ld+json">${schema}</script>
 </head>
-<body>
-<header class="border-b-2 border-line bg-night">
-  <div class="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-    <a href="/" class="flex items-center gap-3">
-      <img src="/logo.jpeg" alt="SigmaKraft Studios logo" width="52" height="52" class="h-[3.25rem] w-[3.25rem] rounded-2xl border-2 border-line object-cover">
-      <span class="font-display text-2xl font-extrabold leading-none">Sigma<span class="text-sun">Kraft</span></span>
-    </a>
-    <a href="/#games" class="rounded-full px-4 py-2 font-display text-lg font-bold text-white/75 hover:bg-card hover:text-sun">All games</a>
-  </div>
+<body class="bg-white">
+<header class="flex items-center justify-between gap-3 p-3 sm:p-5" style="background:${bg}">
+  <a href="/" class="hud !py-1 !pl-1"><img src="/logo.jpeg" alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover"> SigmaKraft</a>
+  <a href="/#${g.app ? 'android' : g.slug === ALL_GAMES[0].slug ? 'games' : g.slug}" class="hud hover:bg-sun">Back to the road</a>
 </header>
 <main>
-  <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-16">
-    <div class="text-center lg:order-none lg:text-left">
-      <p class="chip !text-base">${esc(g.genre)} · Free · ${g.app ? 'Android' : 'Browser'}</p>
-      <h1 class="text3d mt-5 font-display text-5xl font-extrabold leading-[0.95] ${g.app ? 'sm:text-6xl' : 'sm:text-7xl'}">${esc(g.name)}</h1>
-      <p class="mt-5 font-display text-2xl font-bold text-sun">${esc(g.tagline)}</p>
-      <p class="mt-4 text-xl text-white/80">${esc(g.intro)}</p>
-      <div class="mt-8">${playButton(g)}</div>
-      <p class="mt-4 text-sm text-white/60">${g.app ? 'For Android phones and tablets.' : 'Opens on GamePix. No download.'}</p>
+  <section style="background:${bg};color:${ink}">
+    <div class="wrap grid items-center gap-4 pb-14 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1fr_1.1fr]">
+      <div class="lg:pb-10">
+        <h1 class="font-display text-6xl leading-[0.9] sm:text-7xl lg:text-8xl">${esc(short)}</h1>
+        <p class="mt-5 font-display text-2xl sm:text-3xl">${esc(g.tagline)}</p>
+        <p class="mt-4 max-w-xl text-xl leading-relaxed">${esc(g.intro)}</p>
+        <div class="mt-8">${playButton(g)}</div>
+        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : 'Free on GamePix. No download.'}</p>
+      </div>
+      <canvas data-toy="${g.slug}" data-cover="${g.img('cover.jpg')}" class="order-first h-[22rem] w-full sm:h-[30rem] lg:order-none lg:h-[40rem]" role="img" aria-label="${esc(short)} as a 3D toy. Tap it."></canvas>
     </div>
-    <a href="${g.play}" target="_blank" rel="noopener" class="order-first block lg:order-none" aria-label="${g.app ? `${esc(g.name)} on Google Play` : `Play ${esc(g.name)} on GamePix`}">
-      <img src="${g.img('cover.jpg')}" alt="${esc(g.name)}, a ${esc(g.kind)}" width="1280" height="720" class="w-full rounded-3xl border-4 border-line">
-    </a>
   </section>
 
-  ${g.app ? `<section class="border-y-2 border-line bg-navy/70 py-14">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 class="title">See it in action</h2>
-      <div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-10">
-        ${g.screens.map((alt, i) => `<img src="${g.img(`screen-${i + 1}.jpg`)}" alt="${esc(alt)}" width="576" height="1280" loading="lazy" class="${i === 2 ? 'hidden md:block ' : ''}w-full rounded-3xl border-4 border-line">`).join('\n        ')}
-      </div>
-    </div>
-  </section>` : `<section class="border-y-2 border-line bg-navy/70 py-14">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 class="title">See it in action</h2>
-      <video class="mt-8 aspect-video w-full rounded-3xl border-4 border-line bg-night" controls playsinline preload="none" poster="${g.img('shot-1.jpg')}" width="1280" height="720" aria-label="${esc(g.name)} gameplay video">
-        <source src="${g.img('gameplay.mp4')}" type="video/mp4">
-      </video>
-      <div class="mt-6 grid gap-6 sm:grid-cols-2">
-        ${[2, 3].map((n) => `<img src="${g.img(`shot-${n}.jpg`)}" alt="${esc(g.name)} screenshot ${n - 1}" width="960" height="540" loading="lazy" class="w-full rounded-3xl border-2 border-line">`).join('\n        ')}
-      </div>
-    </div>
-  </section>`}
-
-  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-    <div class="grid gap-10 md:grid-cols-2">
-      ${g.sections.map(([h, t]) => `<div><h2 class="font-display text-3xl font-extrabold leading-tight">${esc(h)}</h2><p class="mt-3 text-lg text-white/75">${esc(t)}</p></div>`).join('\n      ')}
-    </div>
-    <h2 class="title mt-14">${esc(short)} at a glance</h2>
-    <table class="mt-6 w-full text-left text-lg">
-      <tbody>
-        ${facts.map(([k, v]) => `<tr class="border-b-2 border-line/60"><th scope="row" class="w-2/5 py-3 pr-4 align-top font-display font-bold text-white/60 sm:w-56">${esc(k)}</th><td class="py-3">${esc(v)}</td></tr>`).join('\n        ')}
-      </tbody>
-    </table>
-    <h2 class="title mt-14">How to play ${esc(short)}</h2>
-    <dl class="mt-6 grid gap-6 md:grid-cols-2">
-      ${g.controls.map(([d, t]) => `<div class="panel p-6"><dt class="font-display text-2xl font-extrabold text-sky">${esc(d)}</dt><dd class="mt-2 text-lg text-white/80">${esc(t)}</dd></div>`).join('\n      ')}
-    </dl>
-    <h2 class="title mt-14">Questions about ${esc(short)}</h2>
-    <div class="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
-      ${g.faq.map(({ q, a }) => `<div><h3 class="font-display text-2xl font-extrabold leading-tight">${esc(q)}</h3><p class="mt-2 text-lg text-white/75">${esc(a)}</p></div>`).join('\n      ')}
-    </div>
-    <div class="mt-12 text-center">${playButton(g)}</div>
+  <section class="wrap py-16 lg:py-24">
+    <h2 class="title">See it in action</h2>
+    ${g.app ? `<div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-10">
+      ${g.screens.map((alt, i) => `<img src="${g.img(`screen-${i + 1}.jpg`)}" alt="${esc(alt)}" width="576" height="1280" loading="lazy" class="${i === 2 ? 'hidden md:block ' : ''}w-full rounded-[2rem] border-[6px] border-ink">`).join('\n      ')}
+    </div>` : `<video class="mt-8 aspect-video w-full rounded-[2rem] border-[3px] border-ink bg-ink" controls playsinline preload="none" poster="${g.img('cover.jpg')}" width="1280" height="720" aria-label="${esc(g.name)} gameplay video">
+      <source src="${g.img('gameplay.mp4')}" type="video/mp4">
+    </video>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      ${[2, 3].map((n) => `<img src="${g.img(`shot-${n}.jpg`)}" alt="${esc(g.name)} screenshot ${n - 1}" width="960" height="540" loading="lazy" class="w-full rounded-[2rem] border-[3px] border-ink">`).join('\n      ')}
+    </div>`}
   </section>
 
-  <section class="border-t-2 border-line bg-navy/70 py-14">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 class="title">More games from SigmaKraft</h2>
+  <section style="background:${bg};color:${ink}">
+    <div class="wrap grid gap-12 py-16 md:grid-cols-2 lg:py-24">
+      ${g.sections.map(([h, t]) => `<div><h2 class="font-display text-4xl leading-none">${esc(h)}</h2><p class="mt-4 text-xl leading-relaxed">${esc(t)}</p></div>`).join('\n      ')}
+    </div>
+  </section>
+
+  <section class="wrap py-16 lg:py-24">
+    <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 class="title">How to play</h2>
+        <dl class="mt-8 space-y-6">
+          ${g.controls.map(([d, t]) => `<div><dt class="font-display text-2xl leading-none">${esc(d)}</dt><dd class="mt-2 text-lg leading-relaxed">${esc(t)}</dd></div>`).join('\n          ')}
+        </dl>
+      </div>
+      <div>
+        <h2 class="title">${esc(short)} at a glance</h2>
+        <table class="mt-6 w-full text-left text-lg">
+          <tbody>
+            ${facts.map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top font-bold">${esc(k)}</th><td class="py-3">${esc(v)}</td></tr>`).join('\n            ')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h2 class="title mt-20">Questions about ${esc(short)}</h2>
+    <div class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">
+      ${g.faq.map(({ q, a }) => `<div><h3 class="font-display text-2xl leading-tight">${esc(q)}</h3><p class="mt-2 text-lg leading-relaxed">${esc(a)}</p></div>`).join('\n      ')}
+    </div>
+    <div class="mt-12">${playButton(g)}</div>
+  </section>
+
+  <section class="bg-sun">
+    <div class="wrap py-16 lg:py-24">
+      <h2 class="title">More stops on the road</h2>
       <ul class="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
-        ${more.map((x) => `<li><a href="${x.page}" class="block font-display text-xl font-bold hover:text-sun"><img src="${x.img('card.jpg')}" alt="" width="640" height="360" loading="lazy" class="mb-2 w-full rounded-2xl border-2 border-line">${esc(x.short || x.name)}</a></li>`).join('\n        ')}
+        ${more.map((x) => `<li><a href="${x.page}" class="block font-display text-xl leading-tight"><img src="${x.img('card.jpg')}" alt="" width="640" height="360" loading="lazy" class="mb-3 w-full rounded-3xl border-[3px] border-ink transition-transform duration-150 hover:-rotate-1 hover:scale-[1.03]">${esc(x.short || x.name)}</a></li>`).join('\n        ')}
       </ul>
     </div>
   </section>
 </main>
-<footer class="border-t-2 border-line py-10">
-  <p class="mx-auto max-w-6xl px-4 text-white/60 sm:px-6">Made by <a href="/" class="text-white hover:text-sun">SigmaKraft Studios</a>, an independent game company in India · <a href="/legal/privacy-policy.html" class="hover:text-sun">Privacy Policy</a> · <a href="/legal/terms-and-conditions.html" class="hover:text-sun">Terms &amp; Conditions</a></p>
+<footer class="bg-ink py-10 text-white">
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a></p>
 </footer>
 </body>
 </html>

@@ -96,13 +96,14 @@ function gamePages() {
         const g = ALL_GAMES.find((x) => req.url.split('?')[0].replace(/\/?$/, '/') === x.page)
         if (!g) return next()
         res.setHeader('Content-Type', 'text/html; charset=utf-8')
-        res.end(gamePage(g, '/src/index.css?direct'))
+        res.end(gamePage(g, '/src/index.css?direct', '/src/three/mount.js'))
       })
     },
     generateBundle(_, bundle) {
       const css = Object.keys(bundle).find((f) => f.endsWith('.css'))
+      const toy = Object.values(bundle).find((f) => f.isEntry && f.name === 'toy').fileName
       const add = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
-      ALL_GAMES.forEach((g) => add(`${g.page.slice(1)}index.html`, gamePage(g, `/${css}`)))
+      ALL_GAMES.forEach((g) => add(`${g.page.slice(1)}index.html`, gamePage(g, `/${css}`, `/${toy}`)))
       const day = new Date().toISOString().slice(0, 10)
       const paths = ['/', ...ALL_GAMES.map((g) => g.page), '/legal/privacy-policy.html', '/legal/terms-and-conditions.html']
       add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`)
@@ -114,4 +115,9 @@ function gamePages() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), seo(), gamePages()],
+  build: {
+    // three.js is one big library; it loads after the page itself.
+    chunkSizeWarningLimit: 800,
+    rolldownOptions: { input: { main: 'index.html', toy: 'src/three/mount.js' } },
+  },
 })

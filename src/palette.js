@@ -1,0 +1,20 @@
+// One flat colour per game. `light` marks colours that need white text.
+export const COLORS = {
+  sigmakraft: { bg: '#FFCF33' },
+  'puffo-dash': { bg: '#5CC8FF' },
+  zoovator: { bg: '#FFC4DC' },
+  raybloom: { bg: '#B8EC7A' },
+  shellfort: { bg: '#FF9478' },
+  'tippy-boat': { bg: '#9DF0D0' },
+  eeloop: { bg: '#2B59FF', light: true },
+  moletrain: { bg: '#FFC46B' },
+  flingstorm: { bg: '#FF7C9C' },
+  'color-sort': { bg: '#CDB8FF' },
+  soon: { bg: '#FFE27A' },
+  studio: { bg: '#8FE0FF' },
+  bonus: { bg: '#FF9F4A' },
+  faq: { bg: '#C9F27B' },
+  hq: { bg: '#1F9DFF' },
+}
+
+export const textOn = (slug) => (COLORS[slug].light ? '#FFFFFF' : '#17143A')
