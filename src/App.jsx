@@ -437,6 +437,7 @@ export default function App() {
         }}
         openQuests={() => setPanel('quests')}
       />
+      {mode === 'loading' && <p role="status" className="hud fixed left-1/2 top-[28svh] -translate-x-1/2 md:left-[70%] md:top-1/2">Loading the toys</p>}
       <main ref={mainRef} className="pointer-events-none relative">
         {STOPS.map((s, i) => (
           <section key={s.slug} id={s.id} aria-label={s.label} className={i === LAST ? 'h-[100svh]' : 'h-[170svh]'} style={mode === 'flat' ? { background: s.bg } : undefined}>

@@ -14,7 +14,7 @@ export const SITE = {
   description:
     'Play free browser games by SigmaKraft Studios, an independent game company in India: Puffo Dash, Zoovator, Raybloom, Shellfort and more. No download needed.',
   image: '/logo.jpeg',
-  share: '/share.jpg',
+  share: '/share-3d.jpg',
 }
 
 export const ABOUT_TEXT =

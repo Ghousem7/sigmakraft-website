@@ -57,12 +57,19 @@ function seo() {
   const meta = (attrs) => ({ tag: 'meta', attrs, injectTo: 'head' })
   return {
     name: 'sigmakraft-seo',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { bundle = {} }) {
+      // Start fetching the 3D world and the fonts together with the page.
+      const early = Object.values(bundle).flatMap((f) => {
+        if (f.type === 'chunk' && ['world', 'stage'].includes(f.name)) return [{ tag: 'link', attrs: { rel: 'modulepreload', href: `/${f.fileName}` }, injectTo: 'head' }]
+        if (/(bagel-fat-one-latin|onest-latin-wght).*woff2$/.test(f.fileName)) return [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f.fileName}`, crossorigin: '' }, injectTo: 'head' }]
+        return []
+      })
       return {
         html: html
           .replace(/<title>.*?<\/title>/s, `<title>${esc(SITE.title)}</title>`)
           .replace('<div id="root"></div>', `<div id="root">${fallback}</div>`),
         tags: [
+          ...early,
           meta({ name: 'description', content: SITE.description }),
           meta({ name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1' }),
           { tag: 'link', attrs: { rel: 'canonical', href: `${SITE.url}/` }, injectTo: 'head' },
@@ -74,7 +81,7 @@ function seo() {
           meta({ property: 'og:image', content: `${SITE.url}${SITE.share}` }),
           meta({ property: 'og:image:width', content: '1200' }),
           meta({ property: 'og:image:height', content: '630' }),
-          meta({ property: 'og:image:alt', content: 'Eight free browser games by SigmaKraft Studios' }),
+          meta({ property: 'og:image:alt', content: 'The SigmaKraft mascot driving a toy car through a 3D world of games' }),
           meta({ property: 'og:locale', content: 'en_IN' }),
           meta({ name: 'twitter:card', content: 'summary_large_image' }),
           meta({ name: 'twitter:title', content: SITE.title }),
