@@ -15,10 +15,27 @@ export const SITE = {
     'Play free browser games by SigmaKraft Studios, an independent game company in India: Puffo Dash, Zoovator, Raybloom, Shellfort and more. No download needed.',
   image: '/logo.jpeg',
   share: '/share-3d.jpg',
+  // Change this day when page texts change. A false date makes Google ignore it.
+  updated: '2026-12-20',
 }
 
 export const ABOUT_TEXT =
   'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time.'
+
+// The one description of the studio for search engines, the same on every page.
+export const ORG = {
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  alternateName: ['SigmaKraft', 'Sigma Kraft Studios'],
+  ...(COMPANY.legalName ? { legalName: COMPANY.legalName } : {}),
+  url: `${SITE.url}/`,
+  logo: `${SITE.url}${SITE.image}`,
+  description: ABOUT_TEXT,
+  email: COMPANY.email,
+  address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email },
+}
 
 // Not public yet, so without a link.
 export const GAMES = COMING.map((g) => ({ name: g.name, platform: 'Coming soon to Android', genre: g.genre }))
@@ -34,7 +51,7 @@ export const FAQ = [
   },
   {
     q: 'Where can I play SigmaKraft Studios games?',
-    a: 'Pick a game on this page and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android game Color Sort is on Google Play.',
+    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android game Color Sort is on Google Play.',
   },
   {
     q: 'Are SigmaKraft Studios games free to play?',

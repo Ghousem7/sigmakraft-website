@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { COMPANY } from './src/company.js'
-import { ABOUT_TEXT, FAQ, GAMES, SITE } from './src/content.js'
+import { ABOUT_TEXT, FAQ, GAMES, ORG, SITE } from './src/content.js'
 import { esc, gamePage, gameSchema, ld } from './src/gamePage.js'
 import { ALL_GAMES, APPS, WEB_GAMES } from './src/games.js'
+import { SITE_PAGES } from './src/sitePages.js'
 
 // Search engines and AI answer engines that do not run JavaScript would
 // otherwise see an empty page. This adds metadata, structured data and a
@@ -11,21 +12,10 @@ import { ALL_GAMES, APPS, WEB_GAMES } from './src/games.js'
 // The copy is display:none so browsers never flash it before React mounts;
 // crawlers read the raw HTML and do not run CSS, so they still see it.
 function seo() {
-  const org = {
-    '@type': 'Organization',
-    '@id': `${SITE.url}/#organization`,
-    name: SITE.name,
-    ...(COMPANY.legalName ? { legalName: COMPANY.legalName } : {}),
-    url: `${SITE.url}/`,
-    logo: `${SITE.url}${SITE.image}`,
-    description: ABOUT_TEXT,
-    email: COMPANY.email,
-    address: { '@type': 'PostalAddress', addressCountry: 'IN' },
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email },
-  }
+  const org = ORG
   const graph = [
     org,
-    { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, description: SITE.description, inLanguage: 'en', publisher: { '@id': org['@id'] } },
+    { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, alternateName: ORG.alternateName, description: SITE.description, inLanguage: 'en', publisher: { '@id': org['@id'] } },
     ...ALL_GAMES.map((g) => gameSchema(g, org['@id'])),
     {
       '@type': 'ItemList',
@@ -44,6 +34,7 @@ function seo() {
       <div style="display:none">
         <h1>${esc(SITE.name)}: independent game company</h1>
         <p>${esc(ABOUT_TEXT)}</p>
+        <p><a href="/games/">All games</a> · <a href="/about/">About SigmaKraft Studios</a></p>
         <h2>Our games</h2>
         ${WEB_GAMES.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Play ${esc(g.name)} on GamePix</a></p>`).join('\n        ')}
         ${APPS.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Get ${esc(g.short)} on Google Play</a></p>`).join('')}
@@ -101,6 +92,11 @@ function gamePages() {
     name: 'sigmakraft-game-pages',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        const own = SITE_PAGES.find((x) => x.path === req.url.split('?')[0].replace(/\/?$/, x.path.endsWith('/') ? '/' : ''))
+        if (own) {
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          return res.end(own.html().replace('%CSS%', '/src/index.css?direct'))
+        }
         const g = ALL_GAMES.find((x) => req.url.split('?')[0].replace(/\/?$/, '/') === x.page)
         if (!g) return next()
         res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -112,10 +108,20 @@ function gamePages() {
       const toy = Object.values(bundle).find((f) => f.isEntry && f.name === 'toy').fileName
       const add = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
       ALL_GAMES.forEach((g) => add(`${g.page.slice(1)}index.html`, gamePage(g, `/${css}`, `/${toy}`)))
-      const day = new Date().toISOString().slice(0, 10)
-      const paths = ['/', ...ALL_GAMES.map((g) => g.page), '/legal/privacy-policy.html', '/legal/terms-and-conditions.html']
-      add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`)
-      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## Coming soon\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
+      SITE_PAGES.forEach((p) => add(p.file, p.html().replace('%CSS%', `/${css}`)))
+      const abs = (p) => `${SITE.url}${p}`
+      const picture = (p) => `<image:image><image:loc>${abs(p)}</image:loc></image:image>`
+      const entry = (p, extra = '', day = SITE.updated) => `  <url><loc>${abs(p)}</loc><lastmod>${day}</lastmod>${extra}</url>`
+      const media = (g) => [g.img('cover.jpg'), ...(g.app ? g.screens.map((_, i) => g.img(`screen-${i + 1}.jpg`)) : [2, 3].map((n) => g.img(`shot-${n}.jpg`)))].map(picture).join('')
+        + (g.app ? '' : `<video:video><video:thumbnail_loc>${abs(g.img('cover.jpg'))}</video:thumbnail_loc><video:title>${esc(g.name)} gameplay</video:title><video:description>${esc(g.desc)}</video:description><video:content_loc>${abs(g.img('gameplay.mp4'))}</video:content_loc></video:video>`)
+      const urls = [
+        entry('/', picture(SITE.share)),
+        ...SITE_PAGES.filter((p) => !p.hidden).map((p) => entry(p.path)),
+        ...ALL_GAMES.map((g) => entry(g.page, media(g))),
+        ...['/legal/privacy-policy.html', '/legal/terms-and-conditions.html'].map((p) => entry(p, '', '2026-12-17')),
+      ]
+      add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`)
+      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n- [All games](${SITE.url}/games/)\n- [About the studio](${SITE.url}/about/)\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## Coming soon\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
     },
   }
 }

@@ -1,6 +1,6 @@
 // Builds the plain-HTML page of one game. Runs at build time (vite.config.js),
 // so search engines and AI assistants read the full page without JavaScript.
-import { SITE } from './content.js'
+import { ORG, SITE } from './content.js'
 import { ALL_GAMES } from './games.js'
 import { COLORS, textOn } from './palette.js'
 
@@ -46,7 +46,7 @@ export function gamePage(g, css, js) {
   ]
   const org = `${SITE.url}/#organization`
   const schema = ld([
-    { '@type': 'Organization', '@id': org, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}${SITE.image}` },
+    ORG,
     gameSchema(g, org),
     ...(g.app ? [] : [{
       '@type': 'VideoObject',
@@ -60,7 +60,8 @@ export function gamePage(g, css, js) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-        { '@type': 'ListItem', position: 2, name: g.name, item: url },
+        { '@type': 'ListItem', position: 2, name: 'Games', item: `${SITE.url}/games/` },
+        { '@type': 'ListItem', position: 3, name: g.name, item: url },
       ],
     },
     { '@type': 'FAQPage', mainEntity: g.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
@@ -155,15 +156,15 @@ export function gamePage(g, css, js) {
 
   <section class="bg-sun">
     <div class="wrap py-16 lg:py-24">
-      <h2 class="title">More stops on the road</h2>
+      <h2 class="title">More free games</h2>
       <ul class="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
-        ${more.map((x) => `<li><a href="${x.page}" class="block font-display text-xl leading-tight"><img src="${x.img('card.jpg')}" alt="" width="640" height="360" loading="lazy" class="mb-3 w-full rounded-3xl border-[3px] border-ink transition-transform duration-150 hover:-rotate-1 hover:scale-[1.03]">${esc(x.short || x.name)}</a></li>`).join('\n        ')}
+        ${more.map((x) => `<li><a href="${x.page}" class="block font-display text-xl leading-tight"><img src="${x.img('card.jpg')}" alt="" width="640" height="360" loading="lazy" class="mb-3 w-full rounded-3xl border-[3px] border-ink transition-transform duration-150 hover:-rotate-1 hover:scale-[1.03]">${esc(x.short || x.name)}</a><p class="mt-1 leading-snug">${esc(x.kind[0].toUpperCase() + x.kind.slice(1))}</p></li>`).join('\n        ')}
       </ul>
     </div>
   </section>
 </main>
 <footer class="bg-ink py-10 text-white">
-  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a></p>
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a></p>
 </footer>
 </body>
 </html>

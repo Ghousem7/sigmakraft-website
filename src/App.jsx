@@ -34,15 +34,18 @@ const RULES = [
 function Start({ go }) {
   return (
     <>
-      <h1 className="card-title">Drive through our games</h1>
+      <h1 className="card-title">
+        <span className="mb-2 block font-sans text-lg font-bold leading-tight">SigmaKraft Studios</span> Drive through our games
+      </h1>
       <p className="mt-3 text-lg leading-snug">
-        SigmaKraft Studios is a game studio in India. Our games live along this road. Grab coins, smash walls, poke
+        We are a game studio in India, and our free games live along this road. Grab coins, smash walls, poke
         the toys, and play the ones you like.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => go(1)} className="btn btn-ink">
           <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Start driving
         </button>
+        <a href="/games/" className="link">See all games</a>
       </div>
       <p className="mt-4 font-semibold">
         <span className="hidden md:inline">Scroll or hold the arrow keys to drive. Space jumps.</span>
@@ -175,6 +178,8 @@ function Hq({ onLegal, go }) {
       ))}
       <button type="button" onClick={() => go(0)} className="btn btn-ink mt-5">Drive again</button>
       <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1">
+        <a href="/games/" className="link">All games</a>
+        <a href="/about/" className="link">About us</a>
         <a href="/legal/privacy-policy.html" onClick={onLegal} className="link">Privacy Policy</a>
         <a href="/legal/terms-and-conditions.html" onClick={onLegal} className="link">Terms &amp; Conditions</a>
       </p>
