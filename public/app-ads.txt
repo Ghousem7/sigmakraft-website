@@ -1,0 +1,6 @@
+# Authorized Digital Sellers for SigmaKraft Studios apps.
+# Google crawls this file at the domain listed as the Developer Website on each
+# app's Play Store listing -- the listing must point here, not anywhere else, or
+# AdMob leaves every app on "Limited ad serving".
+# Line copied verbatim from AdMob > Apps > app-ads.txt (publisher pub-6718405624647373).
+google.com, pub-6718405624647373, DIRECT, f08c47fec0942fa0
