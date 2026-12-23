@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronsUp, Coins, Play, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import StackGame from './StackGame.jsx'
-import { COMPANY, show, fullAddress } from './company.js'
+import { COMPANY, SOCIAL, show, fullAddress } from './company.js'
 import { ABOUT_TEXT, FAQ } from './content.js'
 import { APPS, COMING, WEB_GAMES } from './games.js'
 import { COLORS } from './palette.js'
@@ -13,7 +13,7 @@ const STOPS = [
   { slug: 'sigmakraft', id: 'top', word: 'SigmaKraft', label: 'Start' },
   ...WEB_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'games', word: g.name, label: g.name, game: g })),
   ...APPS.map((g) => ({ slug: g.slug, id: 'android', word: g.short, label: g.short, game: g })),
-  { slug: 'soon', id: 'soon', word: 'Next up', label: 'Coming soon' },
+  { slug: 'soon', id: 'soon', word: 'Next up', label: 'More for Android' },
   { slug: 'studio', id: 'about', word: 'The studio', label: 'The studio' },
   { slug: 'bonus', id: 'bonus', word: 'Bonus game', label: 'Bonus game' },
   { slug: 'faq', id: 'faq', word: 'Questions', label: 'Questions' },
@@ -97,9 +97,10 @@ function Soon() {
           <strong className="font-display text-xl font-normal">{g.name}</strong>
           <br />
           {g.tagline}
+          <br />
+          {g.play ? <a href={g.play} target="_blank" rel="noopener" className="link">Get it on Google Play</a> : 'In testing now, on Google Play next.'}
         </p>
       ))}
-      <p className="mt-4 text-lg">Both are in testing now and come to Google Play next.</p>
     </>
   )
 }
@@ -182,6 +183,9 @@ function Hq({ onLegal, go }) {
         <a href="/about/" className="link">About us</a>
         <a href="/legal/privacy-policy.html" onClick={onLegal} className="link">Privacy Policy</a>
         <a href="/legal/terms-and-conditions.html" onClick={onLegal} className="link">Terms &amp; Conditions</a>
+      </p>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+        {SOCIAL.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener" className="link">{name}</a>)}
       </p>
       <p className="mt-3 text-sm">© {new Date().getFullYear()} {show(COMPANY.legalName, COMPANY.brand)}. All rights reserved.</p>
     </>

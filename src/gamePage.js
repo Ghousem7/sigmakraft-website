@@ -1,5 +1,6 @@
 // Builds the plain-HTML page of one game. Runs at build time (vite.config.js),
 // so search engines and AI assistants read the full page without JavaScript.
+import { SOCIAL } from './company.js'
 import { ORG, SITE } from './content.js'
 import { ALL_GAMES } from './games.js'
 import { COLORS, textOn } from './palette.js'
@@ -164,7 +165,7 @@ export function gamePage(g, css, js) {
   </section>
 </main>
 <footer class="bg-ink py-10 text-white">
-  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a></p>
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
 </footer>
 </body>
 </html>

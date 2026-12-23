@@ -1,7 +1,7 @@
 // Plain-text site content shared by the page (App.jsx) and the build step
 // (vite.config.js), which turns it into search-engine metadata, structured
 // data and a no-JavaScript fallback. Edit text here and both stay in sync.
-import { COMPANY } from './company.js'
+import { COMPANY, SOCIAL } from './company.js'
 import { COMING, WEB_GAMES } from './games.js'
 
 const NAMES = WEB_GAMES.map((g) => g.name)
@@ -16,11 +16,11 @@ export const SITE = {
   image: '/logo.jpeg',
   share: '/share-3d.jpg',
   // Change this day when page texts change. A false date makes Google ignore it.
-  updated: '2026-12-20',
+  updated: '2026-12-23',
 }
 
 export const ABOUT_TEXT =
-  'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time.'
+  'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time. We make them with the help of AI tools.'
 
 // The one description of the studio for search engines, the same on every page.
 export const ORG = {
@@ -33,12 +33,12 @@ export const ORG = {
   logo: `${SITE.url}${SITE.image}`,
   description: ABOUT_TEXT,
   email: COMPANY.email,
+  sameAs: SOCIAL.map(([, url]) => url),
   address: { '@type': 'PostalAddress', addressCountry: 'IN' },
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email },
 }
 
-// Not public yet, so without a link.
-export const GAMES = COMING.map((g) => ({ name: g.name, platform: 'Coming soon to Android', genre: g.genre }))
+export const GAMES = COMING.map((g) => ({ name: g.name, platform: g.play ? 'Android, on Google Play' : 'Coming soon to Android', genre: g.genre, play: g.play }))
 
 export const FAQ = [
   {
@@ -47,11 +47,11 @@ export const FAQ = [
   },
   {
     q: 'Which games has SigmaKraft Studios made?',
-    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle is on Google Play for Android. Block Bloom and Star Lift are in testing and come to Android next.`,
+    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle and Star Lift: One-Tap Stacker are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
   },
   {
     q: 'Where can I play SigmaKraft Studios games?',
-    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android game Color Sort is on Google Play.',
+    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android games Color Sort and Star Lift are on Google Play.',
   },
   {
     q: 'Are SigmaKraft Studios games free to play?',

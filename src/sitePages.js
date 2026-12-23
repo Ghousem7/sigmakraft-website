@@ -1,9 +1,11 @@
 // Plain-HTML pages besides the games: the list of all games, About and 404.
 // Built by vite.config.js from the same texts as the rest. Only true statements.
-import { COMPANY } from './company.js'
+import { COMPANY, SOCIAL } from './company.js'
 import { ABOUT_TEXT, FAQ, ORG, SITE } from './content.js'
 import { esc, ld } from './gamePage.js'
 import { ALL_GAMES, APPS, COMING, WEB_GAMES } from './games.js'
+
+const OUT = ALL_GAMES.length + COMING.filter((g) => g.play).length
 
 function shell({ path, title, desc, body, graph, bg, index = true }) {
   const url = `${SITE.url}${path}`
@@ -35,7 +37,7 @@ ${index ? `<meta name="robots" content="index, follow, max-image-preview:large, 
 </header>
 <main>${body}</main>
 <footer class="bg-ink py-10 text-white">
-  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a></p>
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
 </footer>
 </body>
 </html>
@@ -61,12 +63,12 @@ const gamesPage = () => shell({
   path: '/games/',
   bg: '#5CC8FF',
   title: 'All Games by SigmaKraft Studios | Free to Play',
-  desc: `All ${ALL_GAMES.length} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games for phone and computer, and a water sort puzzle for Android. See which one fits you.`,
+  desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games for phone and computer, and two free games for Android. See which one fits you.`,
   graph: [ORG, crumbs('Games', '/games/'), {
     '@type': 'CollectionPage', name: 'All games by SigmaKraft Studios', url: `${SITE.url}/games/`, publisher: { '@id': ORG['@id'] },
     mainEntity: { '@type': 'ItemList', itemListElement: ALL_GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE.url}${g.page}` })) },
   }],
-  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${ALL_GAMES.length} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Color Sort is a free app for Android.`)}
+  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Color Sort and Star Lift are free apps for Android.`)}
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">Which game should I play?</h2>
     <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-lg">
@@ -77,7 +79,7 @@ const gamesPage = () => shell({
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.map(card).join('')}</ul>
     <h2 class="title mt-20">Android games</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${APPS.map(card).join('')}</ul>
-    <p class="mt-10 text-lg">Coming to Android next: ${COMING.map((g) => esc(g.name)).join(' and ')}.</p>
+    <p class="mt-10 text-lg">${COMING.map((g) => g.play ? `<a href="${g.play}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a> is also on Google Play.` : `Coming to Android next: ${esc(g.name)}.`).join(' ')}</p>
   </section>`,
 })
 
@@ -91,8 +93,8 @@ const aboutPage = () => shell({
   <section class="wrap grid gap-14 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
     <div><h2 class="title">In short</h2><table class="mt-6 w-full text-left text-lg"><tbody>${[
       ['Name', esc(SITE.name)], ['What we do', 'Make and publish our own casual games'], ['Based in', esc(COMPANY.country)],
-      ['Platforms', 'Web browsers and Android'], ['Games out now', `<a href="/games/" class="link">${ALL_GAMES.length} games</a>`],
-      ['Price', 'Free to play, with ads. Color Sort also has optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
+      ['Platforms', 'Web browsers and Android'], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
+      ['Price', 'Free to play, with ads. Color Sort and Star Lift also have optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
     ].map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top">${k}</th><td class="py-3">${v}</td></tr>`).join('')}</tbody></table></div>
     <div><h2 class="title">Our games</h2><ul class="mt-6 space-y-4 text-lg">${ALL_GAMES.map((g) => `<li><a href="${g.page}" class="link">${esc(g.name)}</a>: ${esc(g.tagline)}</li>`).join('')}</ul></div>
   </section>

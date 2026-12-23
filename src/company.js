@@ -17,6 +17,14 @@ export const COMPANY = {
   udyamNumber: '', // add after Udyam registration (optional)
 }
 
+// The studio's own public pages.
+export const SOCIAL = [
+  ['YouTube', 'https://www.youtube.com/channel/UC4Tva923s9__HmNWBTutUQQ'],
+  ['Instagram', 'https://www.instagram.com/sigmakraftstudios/'],
+  ['Facebook', 'https://www.facebook.com/profile.php?id=61594665453112'],
+  ['X', 'https://x.com/SigmaKraft'],
+]
+
 export const show = (value, fallback = '') => (value && String(value).trim() ? value : fallback)
 
 export const fullAddress = () => {

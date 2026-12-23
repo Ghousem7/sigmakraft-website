@@ -227,9 +227,11 @@ export const APPS = [
   },
 ]
 
+// Shown together on the "Next up" card. With `play` it is already on Google Play
+// but has no page of its own here yet.
 export const COMING = [
   { slug: 'block-bloom', name: 'Block Bloom: Garden Puzzle', tagline: 'Drop blocks, match colours and grow flowers.', genre: 'Puzzle' },
-  { slug: 'star-lift', name: 'Star Lift: One-Tap Stacker', tagline: 'Stack a tower up to the stars with one tap.', genre: 'Arcade' },
+  { slug: 'star-lift', name: 'Star Lift: One-Tap Stacker', tagline: 'Stack a tower up to the stars with one tap.', genre: 'Arcade', play: 'https://play.google.com/store/apps/details?id=com.sigmakraftstudios.stacktower' },
 ]
 
 export const ALL_GAMES = [...WEB_GAMES, ...APPS]
