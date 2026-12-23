@@ -16,11 +16,11 @@ export const SITE = {
   image: '/logo.jpeg',
   share: '/share-3d.jpg',
   // Change this day when page texts change. A false date makes Google ignore it.
-  updated: '2026-12-23',
+  updated: '2026-12-24',
 }
 
 export const ABOUT_TEXT =
-  'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time. We make them with the help of AI tools.'
+  'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original games, dedicated to one idea: games should respect the player, with polished visuals, honest monetization, and gameplay that is genuinely worth your time.'
 
 // The one description of the studio for search engines, the same on every page.
 export const ORG = {

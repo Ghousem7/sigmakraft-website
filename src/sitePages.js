@@ -95,7 +95,7 @@ const aboutPage = () => shell({
       ['Name', esc(SITE.name)], ['What we do', 'Make and publish our own casual games'], ['Based in', esc(COMPANY.country)],
       ['Platforms', 'Web browsers and Android'], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
       ['Price', 'Free to play, with ads. Color Sort and Star Lift also have optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
-    ].map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top">${k}</th><td class="py-3">${v}</td></tr>`).join('')}</tbody></table></div>
+    ].map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top">${k}</th><td class="py-3">${v}</td></tr>`).join('')}</tbody></table><p class="mt-4 text-sm text-ink/70">We use AI tools in our work.</p></div>
     <div><h2 class="title">Our games</h2><ul class="mt-6 space-y-4 text-lg">${ALL_GAMES.map((g) => `<li><a href="${g.page}" class="link">${esc(g.name)}</a>: ${esc(g.tagline)}</li>`).join('')}</ul></div>
   </section>
   <section class="bg-sun"><div class="wrap py-16 lg:py-24"><h2 class="title">Questions about the studio</h2>
