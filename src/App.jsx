@@ -82,6 +82,7 @@ function Game({ g, active, onPlay }) {
         <a href={g.play} target="_blank" rel="noopener" onClick={onPlay} className="btn btn-ink" aria-label={g.app ? `Get ${g.name} on Google Play` : `Play ${g.name} on GamePix`}>
           <Play className="h-5 w-5 fill-current" aria-hidden="true" /> {g.app ? 'Google Play' : 'Play free'}
         </a>
+        {g.roblox && <a href={g.roblox} target="_blank" rel="noopener" className="link" aria-label={`Play ${g.name} on Roblox`}>On Roblox</a>}
         <a href={g.page} className="link" aria-label={`How to play ${g.name}`}>How to play</a>
       </div>
     </>

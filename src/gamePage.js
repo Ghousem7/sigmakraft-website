@@ -29,7 +29,7 @@ export const gameSchema = (g, org) => ({
 })
 
 const playButton = (g) =>
-  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-ink !px-9 !py-5 !text-2xl">${g.app ? 'Get it on Google Play' : `▶ Play ${esc(g.name)}`}</a>`
+  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-ink !px-9 !py-5 !text-2xl">${g.app ? 'Get it on Google Play' : `▶ Play ${esc(g.name)}`}</a>${g.roblox ? ` <a href="${g.roblox}" target="_blank" rel="noopener" class="btn btn-ink mt-3 !px-9 !py-5 !text-2xl">Play on Roblox</a>` : ''}`
 
 export function gamePage(g, css, js) {
   const { bg } = COLORS[g.slug]
@@ -107,7 +107,7 @@ export function gamePage(g, css, js) {
         <p class="mt-5 font-display text-2xl sm:text-3xl">${esc(g.tagline)}</p>
         <p class="mt-4 max-w-xl text-xl leading-relaxed">${esc(g.intro)}</p>
         <div class="mt-8">${playButton(g)}</div>
-        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : 'Free on GamePix. No download.'}</p>
+        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : `Free on GamePix. No download.${g.roblox ? ' The Roblox version is for ages 16+ for now, up to 8 players.' : ''}`}</p>
       </div>
       <canvas data-toy="${g.slug}" data-cover="${g.img('cover.jpg')}" class="order-first h-[22rem] w-full sm:h-[30rem] lg:order-none lg:h-[40rem]" role="img" aria-label="${esc(short)} as a 3D toy. Tap it."></canvas>
     </div>

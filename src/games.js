@@ -33,7 +33,7 @@ export const WEB_GAMES = [
     faq: [{ q: 'What happens when I crash in Puffo Dash?', a: 'You go back to the last flag you passed, and the friends you freed can help you after a crash.' }],
   },
   {
-    slug: 'zoovator',
+    slug: 'zoovator', roblox: 'https://www.roblox.com/games/88819927339270',
     seoTitle: 'Free Animal Elevator Game',
     desc: 'Play Zoovator free in your browser: run the lift of a hotel full of animals, fill it with guests and earn big tips. 30 days in three hotels.',
     facts: [['Length','30 days in three hotels, then endless'],['Good for','Players who like time management and animals']],
