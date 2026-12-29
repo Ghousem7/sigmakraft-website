@@ -111,7 +111,7 @@ const TEST_FAQ = [
   ['Why 14 days?', 'Google asks for at least 12 people who stay in the test for 14 days without a break before a new game may be published.'],
   ['Can I stop?', 'Yes, at any time. Open the same test link again and leave the test.'],
 ]
-const testCard = (g) => `<li><img src="${g.img('card.jpg')}" alt="${esc(g.name)}, a ${esc(g.kind)}" width="640" height="360" loading="lazy" class="mb-4 w-full rounded-3xl border-[3px] border-ink"><h3 class="font-display text-3xl leading-none">${esc(g.name)}</h3><p class="mb-5 mt-3 text-lg leading-relaxed">${esc(g.tagline)}</p><a href="${testLink(g)}" target="_blank" rel="noopener" class="btn btn-ink">Test ${esc(g.name)}</a></li>`
+const testCard = (g) => `<li>${g.img ? `<img src="${g.img('card.jpg')}" alt="${esc(g.name)}, a ${esc(g.kind)}" width="640" height="360" loading="lazy" class="mb-4 w-full rounded-3xl border-[3px] border-ink">` : `<img src="/games/${g.slug}/card.jpg" alt="${esc(g.name)}" width="640" height="360" loading="lazy" class="mb-4 aspect-video w-full rounded-3xl border-[3px] border-ink object-cover">`}<h3 class="font-display text-3xl leading-none">${esc(g.name)}</h3><p class="mb-5 mt-3 text-lg leading-relaxed">${esc(g.tagline)}</p><a href="${testLink(g)}" target="_blank" rel="noopener" class="btn btn-ink">Test ${esc(g.name)}</a></li>`
 
 const testersPage = () => shell({
   path: '/testers/',
@@ -120,7 +120,7 @@ const testersPage = () => shell({
   desc: 'Got an Android phone? Try our new games on Google Play before they are published. Join the tester group, pick a game and tell us what you think. Free.',
   graph: [ORG, crumbs('Test our Android games', '/testers/'), { '@type': 'WebPage', name: 'Test our Android games', url: `${SITE.url}/testers/`, publisher: { '@id': ORG['@id'] } },
     { '@type': 'FAQPage', mainEntity: TEST_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
-  body: `${hero('#FFCF33', 'Play our Android games first', 'Our browser games are becoming Android apps. Before Google lets us publish them, real people have to try them. If you have an Android phone, you can be one of them.')}
+  body: `${hero('#FFCF33', 'Play our Android games first', 'New Android games are on the way. Before Google lets us publish them, real people have to try them. If you have an Android phone, you can be one of them.')}
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">Three steps, about two minutes</h2>
     <ol class="mt-8 grid gap-10 md:grid-cols-3">
@@ -131,7 +131,7 @@ const testersPage = () => shell({
     <h2 class="title mt-20">Please start with these three</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${FIRST_TESTS.map((s) => testCard(WEB_GAMES.find((g) => g.slug === s))).join('')}</ul>
     <h2 class="title mt-20">Want to test more?</h2>
-    <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.filter((g) => !FIRST_TESTS.includes(g.slug)).map(testCard).join('')}</ul>
+    <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${[...WEB_GAMES.filter((g) => !FIRST_TESTS.includes(g.slug)), ...COMING.filter((g) => !g.play)].map(testCard).join('')}</ul>
   </section>
   <section class="bg-sun"><div class="wrap py-16 lg:py-24"><h2 class="title">Good to know</h2>
     <div class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">${TEST_FAQ.map(([q, a]) => `<div><h3 class="font-display text-2xl leading-tight">${esc(q)}</h3><p class="mt-2 text-lg leading-relaxed">${esc(a)}</p></div>`).join('')}</div>

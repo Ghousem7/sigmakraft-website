@@ -14,7 +14,7 @@ const FREE = (name) => ({
 // The page asks people to start with FIRST_TESTS: each game needs 12 testers.
 export const TEST_GROUP = 'https://groups.google.com/g/sigmakraft-playtesters'
 export const FIRST_TESTS = ['zoovator', 'puffo-dash', 'tippy-boat']
-export const testLink = (g) => `https://play.google.com/apps/testing/com.sigmakraftstudios.${g.slug.replace('-', '')}`
+export const testLink = (g) => `https://play.google.com/apps/testing/${g.slug === 'block-bloom' ? 'com.sigmakraft.' : 'com.sigmakraftstudios.'}${g.slug.replace('-', '')}`
 
 export const WEB_GAMES = [
   {
