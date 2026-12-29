@@ -16,7 +16,7 @@ export const SITE = {
   image: '/logo.jpeg',
   share: '/share-3d.jpg',
   // Change this day when page texts change. A false date makes Google ignore it.
-  updated: '2026-12-24',
+  updated: '2026-12-29',
 }
 
 export const ABOUT_TEXT =

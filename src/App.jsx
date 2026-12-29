@@ -76,7 +76,7 @@ function Game({ g, active, onPlay }) {
       ) : (
         <video ref={video} muted loop playsInline preload="none" poster={g.img('card.jpg')} aria-label={`${g.name} gameplay`} className="card-media" />
       )}
-      <h2 className="card-title md:mt-4">{g.name}</h2>
+      <h2 className="card-title md:mt-4"><a href={g.page}>{g.name}</a></h2>
       <p className="mt-2 text-lg leading-snug">{g.tagline}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a href={g.play} target="_blank" rel="noopener" onClick={onPlay} className="btn btn-ink" aria-label={g.app ? `Get ${g.name} on Google Play` : `Play ${g.name} on GamePix`}>

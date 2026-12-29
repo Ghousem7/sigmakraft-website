@@ -13,6 +13,7 @@ export const gameSchema = (g, org) => ({
   '@id': `${SITE.url}${g.page}#game`,
   name: g.name,
   url: `${SITE.url}${g.page}`,
+  sameAs: [g.play, ...(g.roblox ? [g.roblox] : [])],
   description: g.intro,
   image: `${SITE.url}${g.img('cover.jpg')}`,
   ...(g.screens ? { screenshot: g.screens.map((_, i) => `${SITE.url}${g.img(`screen-${i + 1}.jpg`)}`) } : {}),
@@ -97,13 +98,13 @@ export function gamePage(g, css, js) {
 <body class="bg-white">
 <header class="flex items-center justify-between gap-3 p-3 sm:p-5" style="background:${bg}">
   <a href="/" class="hud !py-1 !pl-1"><img src="/logo.jpeg" alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover"> SigmaKraft</a>
-  <a href="/#${g.app ? 'android' : g.slug === ALL_GAMES[0].slug ? 'games' : g.slug}" class="hud hover:bg-sun">Back to the road</a>
+  <a href="/games/" class="hud hover:bg-sun">All free games</a>
 </header>
 <main>
   <section style="background:${bg};color:${ink}">
     <div class="wrap grid items-center gap-4 pb-14 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1fr_1.1fr]">
       <div class="lg:pb-10">
-        <h1 class="font-display text-6xl leading-[0.9] sm:text-7xl lg:text-8xl">${esc(short)}</h1>
+        <h1 class="font-display text-6xl leading-[0.9] sm:text-7xl lg:text-8xl">${esc(short)}${g.h1 ? ` <span class="mt-3 block text-2xl leading-tight sm:text-3xl">${esc(g.h1)}</span>` : ''}</h1>
         <p class="mt-5 font-display text-2xl sm:text-3xl">${esc(g.tagline)}</p>
         <p class="mt-4 max-w-xl text-xl leading-relaxed">${esc(g.intro)}</p>
         <div class="mt-8">${playButton(g)}</div>
@@ -113,6 +114,10 @@ export function gamePage(g, css, js) {
     </div>
   </section>
 
+  ${g.about ? `<section class="wrap pt-16 lg:pt-24">
+    <h2 class="title">${esc(g.about[0])}</h2>
+    <p class="mt-6 max-w-3xl text-xl leading-relaxed">${esc(g.about[1])}</p>
+  </section>` : ''}
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">See it in action</h2>
     ${g.app ? `<div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-10">

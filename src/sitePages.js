@@ -62,7 +62,7 @@ const fact = (g, k) => esc(g.facts.find(([x]) => x === k)?.[1] || '')
 const gamesPage = () => shell({
   path: '/games/',
   bg: '#5CC8FF',
-  title: 'All Games by SigmaKraft Studios | Free to Play',
+  title: 'Free Browser Games by SigmaKraft Studios | No Download',
   desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games for phone and computer, and two free games for Android. See which one fits you.`,
   graph: [ORG, crumbs('Games', '/games/'), {
     '@type': 'CollectionPage', name: 'All games by SigmaKraft Studios', url: `${SITE.url}/games/`, publisher: { '@id': ORG['@id'] },
