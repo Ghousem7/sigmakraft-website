@@ -108,7 +108,8 @@ export function gamePage(g, css, js) {
         <p class="mt-5 font-display text-2xl sm:text-3xl">${esc(g.tagline)}</p>
         <p class="mt-4 max-w-xl text-xl leading-relaxed">${esc(g.intro)}</p>
         <div class="mt-8">${playButton(g)}</div>
-        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : `Free on GamePix. No download.${g.roblox ? ' The Roblox version is for ages 16+ for now, up to 8 players.' : ''}`}</p>
+        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : `Free on GamePix. No download.${g.roblox ? ' The Roblox version is for ages 16+ for now, up to 8 players.' : ''}`}</p>${g.app ? '' : `
+        <p class="mt-2 text-lg">Got an Android phone? <a href="/testers/" class="link">Test the app before it is published</a>.</p>`}
       </div>
       <canvas data-toy="${g.slug}" data-cover="${g.img('cover.jpg')}" class="order-first h-[22rem] w-full sm:h-[30rem] lg:order-none lg:h-[40rem]" role="img" aria-label="${esc(short)} as a 3D toy. Tap it."></canvas>
     </div>
@@ -170,7 +171,7 @@ export function gamePage(g, css, js) {
   </section>
 </main>
 <footer class="bg-ink py-10 text-white">
-  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/testers/" class="link ml-4">Test our Android games</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
 </footer>
 </body>
 </html>

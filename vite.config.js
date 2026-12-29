@@ -116,7 +116,7 @@ function gamePages() {
         + (g.app ? '' : `<video:video><video:thumbnail_loc>${abs(g.img('cover.jpg'))}</video:thumbnail_loc><video:title>${esc(g.name)} gameplay</video:title><video:description>${esc(g.desc)}</video:description><video:content_loc>${abs(g.img('gameplay.mp4'))}</video:content_loc></video:video>`)
       const urls = [
         entry('/', picture(SITE.share)),
-        ...SITE_PAGES.filter((p) => !p.hidden).map((p) => entry(p.path, '', p.path === '/about/' ? '2026-12-24' : undefined)),
+        ...SITE_PAGES.filter((p) => !p.hidden).map((p) => entry(p.path, '', p.updated || (p.path === '/about/' ? '2026-12-24' : undefined))),
         ...ALL_GAMES.map((g) => entry(g.page, media(g), g.updated || SITE.updated)),
         entry('/legal/privacy-policy.html', '', '2026-12-28'),
         entry('/legal/terms-and-conditions.html', '', '2026-12-17'),

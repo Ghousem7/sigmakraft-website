@@ -10,6 +10,12 @@ const FREE = (name) => ({
   a: `Yes. ${name} is free to play on GamePix, with nothing to download. The game is paid for by ads.`,
 })
 
+// Closed test of the Android versions on Google Play (all browser games).
+// The page asks people to start with FIRST_TESTS: each game needs 12 testers.
+export const TEST_GROUP = 'https://groups.google.com/g/sigmakraft-playtesters'
+export const FIRST_TESTS = ['zoovator', 'puffo-dash', 'tippy-boat']
+export const testLink = (g) => `https://play.google.com/apps/testing/com.sigmakraftstudios.${g.slug.replace('-', '')}`
+
 export const WEB_GAMES = [
   {
     slug: 'puffo-dash', roblox: 'https://www.roblox.com/games/106621957644906',

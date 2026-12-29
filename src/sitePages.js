@@ -3,7 +3,7 @@
 import { COMPANY, SOCIAL } from './company.js'
 import { ABOUT_TEXT, FAQ, ORG, SITE } from './content.js'
 import { esc, ld } from './gamePage.js'
-import { ALL_GAMES, APPS, COMING, WEB_GAMES } from './games.js'
+import { ALL_GAMES, APPS, COMING, FIRST_TESTS, TEST_GROUP, WEB_GAMES, testLink } from './games.js'
 
 const OUT = ALL_GAMES.length + COMING.filter((g) => g.play).length
 
@@ -37,7 +37,7 @@ ${index ? `<meta name="robots" content="index, follow, max-image-preview:large, 
 </header>
 <main>${body}</main>
 <footer class="bg-ink py-10 text-white">
-  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
+  <p class="wrap leading-loose">Made by <a href="/" class="link">SigmaKraft Studios</a>, an independent game company in India. <a href="/games/" class="link ml-4">All games</a> <a href="/about/" class="link ml-4">About</a> <a href="/testers/" class="link ml-4">Test our Android games</a> <a href="/legal/privacy-policy.html" class="link ml-4">Privacy Policy</a> <a href="/legal/terms-and-conditions.html" class="link ml-4">Terms &amp; Conditions</a><br>${SOCIAL.map(([name, link]) => `<a href="${link}" target="_blank" rel="noopener" class="link mr-4">${name}</a>`).join('')}</p>
 </footer>
 </body>
 </html>
@@ -78,6 +78,7 @@ const gamesPage = () => shell({
     <h2 class="title mt-20">Free browser games</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.map(card).join('')}</ul>
     <h2 class="title mt-20">Android games</h2>
+    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Got an Android phone? You can try our browser games as apps before they are published. <a href="/testers/" class="link">Become a tester</a>.</p>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${APPS.map(card).join('')}</ul>
     <p class="mt-10 text-lg">${COMING.map((g) => g.play ? `<a href="${g.play}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a> is also on Google Play.` : `Coming to Android next: ${esc(g.name)}.`).join(' ')}</p>
   </section>`,
@@ -103,6 +104,40 @@ const aboutPage = () => shell({
   </div></section>`,
 })
 
+const TEST_FAQ = [
+  ['Does testing cost anything?', 'No. The test versions are free. They show ads, like the finished games will.'],
+  ['Why do I have to join a group first?', 'Google Play only shows a test version to people on our tester list. Joining the group puts you on that list.'],
+  ['The page says the app is not available. What now?', 'Check that the browser and the Play Store use the same Google account that joined the group. If you joined a moment ago, wait a few minutes and open the link again.'],
+  ['Why 14 days?', 'Google asks for at least 12 people who stay in the test for 14 days without a break before a new game may be published.'],
+  ['Can I stop?', 'Yes, at any time. Open the same test link again and leave the test.'],
+]
+const testCard = (g) => `<li><img src="${g.img('card.jpg')}" alt="${esc(g.name)}, a ${esc(g.kind)}" width="640" height="360" loading="lazy" class="mb-4 w-full rounded-3xl border-[3px] border-ink"><h3 class="font-display text-3xl leading-none">${esc(g.name)}</h3><p class="mb-5 mt-3 text-lg leading-relaxed">${esc(g.tagline)}</p><a href="${testLink(g)}" target="_blank" rel="noopener" class="btn btn-ink">Test ${esc(g.name)}</a></li>`
+
+const testersPage = () => shell({
+  path: '/testers/',
+  bg: '#FFCF33',
+  title: 'Test New Android Games Free | SigmaKraft Studios',
+  desc: 'Got an Android phone? Try our new games on Google Play before they are published. Join the tester group, pick a game and tell us what you think. Free.',
+  graph: [ORG, crumbs('Test our Android games', '/testers/'), { '@type': 'WebPage', name: 'Test our Android games', url: `${SITE.url}/testers/`, publisher: { '@id': ORG['@id'] } },
+    { '@type': 'FAQPage', mainEntity: TEST_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
+  body: `${hero('#FFCF33', 'Play our Android games first', 'Our browser games are becoming Android apps. Before Google lets us publish them, real people have to try them. If you have an Android phone, you can be one of them.')}
+  <section class="wrap py-16 lg:py-24">
+    <h2 class="title">Three steps, about two minutes</h2>
+    <ol class="mt-8 grid gap-10 md:grid-cols-3">
+      <li><h3 class="font-display text-2xl leading-tight">1. Join the tester group</h3><p class="mb-5 mt-2 text-lg leading-relaxed">Use the same Google account as in the Play Store on your phone.</p><a href="${TEST_GROUP}" target="_blank" rel="noopener" class="btn btn-ink">Join the group</a></li>
+      <li><h3 class="font-display text-2xl leading-tight">2. Pick a game below</h3><p class="mt-2 text-lg leading-relaxed">Press its button, then "Become a tester", and install the game from the Play Store link on that page.</p></li>
+      <li><h3 class="font-display text-2xl leading-tight">3. Stay for 14 days</h3><p class="mt-2 text-lg leading-relaxed">Keep the game installed and play now and then. Tell us what you did not like:<br><a href="mailto:${esc(COMPANY.email)}?subject=Game%20test" class="link">${esc(COMPANY.email)}</a></p></li>
+    </ol>
+    <h2 class="title mt-20">Please start with these three</h2>
+    <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${FIRST_TESTS.map((s) => testCard(WEB_GAMES.find((g) => g.slug === s))).join('')}</ul>
+    <h2 class="title mt-20">Want to test more?</h2>
+    <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.filter((g) => !FIRST_TESTS.includes(g.slug)).map(testCard).join('')}</ul>
+  </section>
+  <section class="bg-sun"><div class="wrap py-16 lg:py-24"><h2 class="title">Good to know</h2>
+    <div class="mt-8 grid gap-x-16 gap-y-8 md:grid-cols-2">${TEST_FAQ.map(([q, a]) => `<div><h3 class="font-display text-2xl leading-tight">${esc(q)}</h3><p class="mt-2 text-lg leading-relaxed">${esc(a)}</p></div>`).join('')}</div>
+  </div></section>`,
+})
+
 const lostPage = () => shell({
   path: '/404.html', bg: '#FFCF33', index: false, title: 'Page not found | SigmaKraft Studios', desc: 'This page does not exist.',
   body: `${hero('#FFCF33', 'Wrong turn', 'This page does not exist. The games are this way.')}
@@ -112,5 +147,6 @@ const lostPage = () => shell({
 export const SITE_PAGES = [
   { path: '/games/', file: 'games/index.html', html: gamesPage },
   { path: '/about/', file: 'about/index.html', html: aboutPage },
+  { path: '/testers/', file: 'testers/index.html', html: testersPage, updated: '2026-12-29' },
   { path: '/404.html', file: '404.html', html: lostPage, hidden: true },
 ]

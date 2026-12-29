@@ -45,7 +45,8 @@ function Start({ go }) {
         <button type="button" onClick={() => go(1)} className="btn btn-ink">
           <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Start driving
         </button>
-        <a href="/games/" className="link">See all games</a>
+        <a href="/games/" className="link">See all games</a>{' '}
+        <a href="/testers/" className="link ml-4">Test our Android games</a>
       </div>
       <p className="mt-4 font-semibold">
         <span className="hidden md:inline">Scroll or hold the arrow keys to drive. Space jumps.</span>
@@ -182,6 +183,7 @@ function Hq({ onLegal, go }) {
       <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1">
         <a href="/games/" className="link">All games</a>
         <a href="/about/" className="link">About us</a>
+        <a href="/testers/" className="link">Test our Android games</a>
         <a href="/legal/privacy-policy.html" onClick={onLegal} className="link">Privacy Policy</a>
         <a href="/legal/terms-and-conditions.html" onClick={onLegal} className="link">Terms &amp; Conditions</a>
       </p>
