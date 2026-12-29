@@ -63,11 +63,9 @@ function poster(p, file, pos, rot) {
 }
 
 function soon(g) {
-  const a = poster(g, '/games/block-bloom/card.jpg', [-0.9, 0, 0.5], [0, 0.22, 0])
-  const b = poster(g, '/games/star-lift/card.jpg', [1.3, 1.1, -0.9], [0, -0.16, 0])
+  const a = poster(g, '/games/block-bloom/card.jpg', [0, 0.2, 0.2], [0, 0.12, 0])
   return (t, k) => {
     a.rotation.z = sin(t * 1.3) * 0.015 + arc(1 - k) * 0.12
-    b.rotation.z = sin(t * 1.1 + 1) * 0.015 - arc(1 - k) * 0.12
   }
 }
 
@@ -231,6 +229,7 @@ const SCENERY = {
   moletrain: [['crystal'], ['crystal', '#4be08a'], ['crystal', '#a36bff'], ['crystal']],
   flingstorm: [['melon'], ['tree'], ['melon'], ['cloud']],
   'color-sort': [['balloon', '#12b88f'], ['star'], ['balloon', '#f0334b'], ['star', '#ffffff']],
+  'star-lift': [['star'], ['balloon', '#22b8ee'], ['star', '#ffffff'], ['balloon', '#7a45e6']],
   soon: [['flower'], ['star', '#ffffff'], ['flower', '#8b5cf6'], ['star', '#ff5c8a']],
   studio: [['palm'], ['house'], ['tree'], ['cloud']],
   bonus: [['star'], ['balloon', '#1f9dff'], ['star', '#ffffff'], ['balloon', '#ffcf33']],

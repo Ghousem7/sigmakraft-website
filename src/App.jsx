@@ -12,7 +12,7 @@ import { QUESTS, QUEST_COINS, usePlayer } from './player.js'
 const STOPS = [
   { slug: 'sigmakraft', id: 'top', word: 'SigmaKraft', label: 'Start' },
   ...WEB_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'games', word: g.name, label: g.name, game: g })),
-  ...APPS.map((g) => ({ slug: g.slug, id: 'android', word: g.short, label: g.short, game: g })),
+  ...APPS.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'android', word: g.short, label: g.short, game: g })),
   { slug: 'soon', id: 'soon', word: 'Next up', label: 'More for Android' },
   { slug: 'studio', id: 'about', word: 'The studio', label: 'The studio' },
   { slug: 'bonus', id: 'bonus', word: 'Bonus game', label: 'Bonus game' },
@@ -93,7 +93,7 @@ function Game({ g, active, onPlay }) {
 function Soon() {
   return (
     <>
-      <h2 className="card-title">Two more games for Android</h2>
+      <h2 className="card-title">Next for Android</h2>
       {COMING.map((g) => (
         <p key={g.slug} className="mt-4 text-lg leading-snug">
           <strong className="font-display text-xl font-normal">{g.name}</strong>

@@ -47,7 +47,7 @@ export const FAQ = [
   },
   {
     q: 'Which games has SigmaKraft Studios made?',
-    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle and Star Lift: One-Tap Stacker are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
+    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle and Star Lift: Stack Tower Game are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
   },
   {
     q: 'Where can I play SigmaKraft Studios games?',

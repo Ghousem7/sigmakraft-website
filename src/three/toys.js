@@ -512,6 +512,33 @@ function colorsort(g) {
   }
 }
 
+function starlift(g) {
+  const cols = ['#2b59ff', '#ff4fa3', '#ff8a1f', '#12b88f', '#ffb92e']
+  const H = 0.46
+  const blocks = cols.map((c, i) => box(g, 2.3 - i * 0.12, H - 0.03, 1.7 - i * 0.08, c, [sin(i * 2.1) * 0.08, H * (i + 0.5), 0], undefined, 0.06))
+  const next = box(g, 1.15, H - 0.03, 1.2, '#22b8ee', [1.35, H * 5.5, 0], undefined, 0.06)
+  const a = group(g, [0, H * 5, 0])
+  box(a, 0.72, 0.62, 0.5, '#ffffff', [0, 0.38, 0], undefined, 0.2)
+  box(a, 0.3, 0.18, 0.08, '#1f9dff', [0, 0.42, 0.26], undefined, 0.04)
+  ;[-1, 1].forEach((x) => ball(a, 0.17, '#ffffff', [x * 0.22, 0.13, 0.36], [1, 0.9, 1.5]))
+  ball(a, 0.56, '#ffffff', [0, 1.12, 0])
+  ball(a, 0.44, '#2a1a5e', [0, 1.12, 0.2], [1, 0.82, 0.9])
+  eyes(a, 0.12, 0.17, [0, 1.14, 0.56], 0.05)
+  const arms = [-1, 1].map((x) => {
+    const m = group(a, [x * 0.38, 0.55, 0])
+    ball(m, 0.15, '#ffffff', [x * 0.14, x > 0 ? 0.2 : -0.1, 0.06], [1, 1.6, 1])
+    return m
+  })
+  return (t, k) => {
+    const hop = arc(1 - k)
+    a.position.y = H * 5 + hop * 1.1
+    a.rotation.z = sin(t * 2) * 0.04
+    arms[1].rotation.z = sin(t * 6) * 0.25 + hop * 0.8
+    next.position.x = 1.35 + sin(t * 1.6) * 0.28
+    blocks.forEach((b, i) => (b.position.x = sin(i * 2.1) * 0.08 + sin((1 - k) * PI * 4 + i) * k * 0.12))
+  }
+}
+
 export const BUILD = {
   sigmakraft: mascot,
   'puffo-dash': puffo,
@@ -523,4 +550,5 @@ export const BUILD = {
   moletrain,
   flingstorm,
   'color-sort': colorsort,
+  'star-lift': starlift,
 }

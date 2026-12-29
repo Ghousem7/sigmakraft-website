@@ -249,13 +249,48 @@ export const APPS = [
     page: '/games/color-sort/',
     img: (file) => `/games/color-sort/${file}`,
   },
+  {
+    slug: 'star-lift',
+    name: 'Star Lift: Stack Tower Game',
+    short: 'Star Lift',
+    app: true,
+    screens: ['Star Lift home screen with Play, Daily Reward and Missions', 'Star Lift tower with a block sliding in', 'Star Lift tower turned gold after perfect drops'],
+    screenH: 1024,
+    seoTitle: 'Free Android Arcade',
+    genre: 'Arcade',
+    kind: 'one-tap stacking game for Android',
+    tagline: 'One tap. One block. How high?',
+    desc: 'Star Lift: Stack Tower Game is a free one-tap Android game. Drop each sliding block onto your tower. What hangs over the edge gets cut off.',
+    intro:
+      'Star Lift is a free one-tap stacking game for Android. A block slides across the screen and you tap to drop it onto your tower. Line it up and it keeps its full size. Miss the edge and it gets smaller.',
+    sections: [
+      ['Every mistake shows', 'Whatever hangs over the edge is cut off, so the next block is smaller too. Miss the tower completely and the run is over. The blocks also move faster the higher you get.'],
+      ['Turn the tower gold', 'Ten perfect drops in a row turn the whole tower gold. Three perfect drops back to back already earn you extra coins.'],
+    ],
+    facts: [
+      ['Length', 'No final floor, a run lasts until you miss'],
+      ['Good for', 'Players who like short runs and beating their own best'],
+    ],
+    controls: [
+      ['Drop', 'Tap the screen to drop the sliding block.'],
+      ['The goal', 'Line each block up with the one below and build as high as you can.'],
+    ],
+    faq: [
+      { q: 'Is Star Lift free?', a: 'Yes. Star Lift is free to download and play on Android. It shows ads and has optional purchases.' },
+      { q: 'Where can I download Star Lift?', a: 'Star Lift: Stack Tower Game is on Google Play for Android phones and tablets.' },
+      { q: 'How do you get a high score in Star Lift?', a: 'Go for perfect drops. A block that lines up exactly keeps its full size, and a wide block is easier to hit when the speed goes up.' },
+      { q: 'Is there a last level in Star Lift?', a: 'No. The tower has no final floor. You play against your own best height.' },
+    ],
+    play: 'https://play.google.com/store/apps/details?id=com.sigmakraftstudios.stacktower',
+    page: '/games/star-lift/',
+    img: (file) => `/games/star-lift/${file}`,
+  },
 ]
 
 // Shown together on the "Next up" card. With `play` it is already on Google Play
 // but has no page of its own here yet.
 export const COMING = [
   { slug: 'block-bloom', name: 'Block Bloom: Garden Puzzle', tagline: 'Drop blocks, match colours and grow flowers.', genre: 'Puzzle' },
-  { slug: 'star-lift', name: 'Star Lift: One-Tap Stacker', tagline: 'Stack a tower up to the stars with one tap.', genre: 'Arcade', play: 'https://play.google.com/store/apps/details?id=com.sigmakraftstudios.stacktower' },
 ]
 
 export const ALL_GAMES = [...WEB_GAMES, ...APPS]

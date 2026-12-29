@@ -122,7 +122,7 @@ export function gamePage(g, css, js) {
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">See it in action</h2>
     ${g.app ? `<div class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-10">
-      ${g.screens.map((alt, i) => `<img src="${g.img(`screen-${i + 1}.jpg`)}" alt="${esc(alt)}" width="576" height="1280" loading="lazy" class="${i === 2 ? 'hidden md:block ' : ''}w-full rounded-[2rem] border-[6px] border-ink">`).join('\n      ')}
+      ${g.screens.map((alt, i) => `<img src="${g.img(`screen-${i + 1}.jpg`)}" alt="${esc(alt)}" width="576" height="${g.screenH || 1280}" loading="lazy" class="${i === 2 ? 'hidden md:block ' : ''}w-full rounded-[2rem] border-[6px] border-ink">`).join('\n      ')}
     </div>` : `<video class="mt-8 aspect-video w-full rounded-[2rem] border-[3px] border-ink bg-ink" controls playsinline preload="none" poster="${g.img('cover.jpg')}" width="1280" height="720" aria-label="${esc(g.name)} gameplay video">
       <source src="${g.img('gameplay.mp4')}" type="video/mp4">
     </video>

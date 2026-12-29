@@ -10,6 +10,7 @@ export const COLORS = {
   moletrain: { bg: '#FFC46B' },
   flingstorm: { bg: '#FF7C9C' },
   'color-sort': { bg: '#CDB8FF' },
+  'star-lift': { bg: '#FFA6F2' },
   soon: { bg: '#FFE27A' },
   studio: { bg: '#8FE0FF' },
   bonus: { bg: '#FF9F4A' },
