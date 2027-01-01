@@ -228,6 +228,8 @@ const SCENERY = {
   eeloop: [['coral'], ['coral', '#ff5c8a'], ['coral', '#ffcf33'], ['coral', '#b07bff']],
   moletrain: [['crystal'], ['crystal', '#4be08a'], ['crystal', '#a36bff'], ['crystal']],
   flingstorm: [['melon'], ['tree'], ['melon'], ['cloud']],
+  avalunch: [['tree', '#2f9e6b'], ['cloud'], ['tree', '#2f9e6b'], ['house']],
+  'colony-ridge': [['crystal'], ['crystal', '#ff8a3d'], ['star'], ['crystal', '#4be08a']],
   'color-sort': [['balloon', '#12b88f'], ['star'], ['balloon', '#f0334b'], ['star', '#ffffff']],
   'star-lift': [['star'], ['balloon', '#22b8ee'], ['star', '#ffffff'], ['balloon', '#7a45e6']],
   soon: [['flower'], ['star', '#ffffff'], ['flower', '#8b5cf6'], ['star', '#ff5c8a']],

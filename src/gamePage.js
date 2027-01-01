@@ -9,19 +9,19 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export const ld = (graph) => JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
 
 export const gameSchema = (g, org) => ({
-  '@type': ['VideoGame', g.app ? 'MobileApplication' : 'WebApplication'],
+  '@type': g.only ? 'VideoGame' : ['VideoGame', g.app ? 'MobileApplication' : 'WebApplication'],
   '@id': `${SITE.url}${g.page}#game`,
   name: g.name,
   url: `${SITE.url}${g.page}`,
-  sameAs: [g.play, ...(g.roblox ? [g.roblox] : [])],
+  sameAs: [...new Set([g.play, g.roblox].filter(Boolean))],
   description: g.intro,
   image: `${SITE.url}${g.img('cover.jpg')}`,
   ...(g.screens ? { screenshot: g.screens.map((_, i) => `${SITE.url}${g.img(`screen-${i + 1}.jpg`)}`) } : {}),
   genre: g.genre,
-  gamePlatform: g.app ? 'Android' : 'Web browser',
+  gamePlatform: g.app ? 'Android' : g.only ? 'Roblox' : g.roblox ? ['Web browser', 'Roblox'] : 'Web browser',
   applicationCategory: 'GameApplication',
-  operatingSystem: g.app ? 'Android' : 'Any (web browser)',
-  playMode: 'SinglePlayer',
+  ...(g.only ? {} : { operatingSystem: g.app ? 'Android' : 'Any (web browser)' }),
+  playMode: g.only ? 'MultiPlayer' : 'SinglePlayer',
   inLanguage: 'en',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: g.play },
@@ -30,7 +30,7 @@ export const gameSchema = (g, org) => ({
 })
 
 const playButton = (g) =>
-  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-ink !px-9 !py-5 !text-2xl">${g.app ? 'Get it on Google Play' : `▶ Play ${esc(g.name)}`}</a>${g.roblox ? ` <a href="${g.roblox}" target="_blank" rel="noopener" class="btn btn-ink mt-3 !px-9 !py-5 !text-2xl">Play on Roblox</a>` : ''}`
+  `<a href="${g.play}" target="_blank" rel="noopener" class="btn btn-ink !px-9 !py-5 !text-2xl">${g.app ? 'Get it on Google Play' : g.only ? '▶ Play on Roblox' : `▶ Play ${esc(g.name)}`}</a>${g.roblox && !g.only ? ` <a href="${g.roblox}" target="_blank" rel="noopener" class="btn btn-ink mt-3 !px-9 !py-5 !text-2xl">Play on Roblox</a>` : ''}`
 
 export function gamePage(g, css, js) {
   const { bg } = COLORS[g.slug]
@@ -41,8 +41,8 @@ export function gamePage(g, css, js) {
   const short = g.short || g.name
   const facts = [
     ['Type of game', g.kind[0].toUpperCase() + g.kind.slice(1)],
-    ['Price', g.app ? 'Free, with ads and optional purchases' : 'Free, paid for by ads'],
-    ['Plays on', g.app ? 'Android phones and tablets' : 'Phone, tablet and computer, in the browser'],
+    ['Price', g.app ? 'Free, with ads and optional purchases' : g.only ? 'Free' : 'Free, paid for by ads'],
+    ['Plays on', g.app ? 'Android phones and tablets' : g.only ? 'Roblox, on computer, phone and tablet' : `Phone, tablet and computer, in the browser${g.roblox ? '. Also on Roblox' : ''}`],
     ...g.facts,
     ['Made by', `${SITE.name}, India`],
   ]
@@ -56,7 +56,7 @@ export function gamePage(g, css, js) {
       description: `Gameplay of ${g.name}, a free ${g.kind} by ${SITE.name}.`,
       thumbnailUrl: cover,
       contentUrl: `${SITE.url}${g.img('gameplay.mp4')}`,
-      uploadDate: '2026-12-16T00:00:00+05:30',
+      uploadDate: `${g.slug === 'shellfort' ? '2026-12-16' : '2027-01-01'}T00:00:00+05:30`,
     }]),
     {
       '@type': 'BreadcrumbList',
@@ -108,7 +108,7 @@ export function gamePage(g, css, js) {
         <p class="mt-5 font-display text-2xl sm:text-3xl">${esc(g.tagline)}</p>
         <p class="mt-4 max-w-xl text-xl leading-relaxed">${esc(g.intro)}</p>
         <div class="mt-8">${playButton(g)}</div>
-        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : `Free on GamePix. No download.${g.roblox ? ' The Roblox version is for ages 16+ for now, up to 8 players.' : ''}`}</p>${g.app ? '' : `
+        <p class="mt-4 text-lg">${g.app ? 'Free, for Android phones and tablets.' : g.only ? 'Free on Roblox, for ages 16+ for now, up to 8 players on a server.' : `Free on GamePix. No download.${g.roblox ? ' The Roblox version is for ages 16+ for now, up to 8 players.' : ''}`}</p>${g.app || g.only ? '' : `
         <p class="mt-2 text-lg">Got an Android phone? <a href="/testers/" class="link">Test the app before it is published</a>.</p>`}
       </div>
       <canvas data-toy="${g.slug}" data-cover="${g.img('cover.jpg')}" class="order-first h-[22rem] w-full sm:h-[30rem] lg:order-none lg:h-[40rem]" role="img" aria-label="${esc(short)} as a 3D toy. Tap it."></canvas>

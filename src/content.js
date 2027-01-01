@@ -12,11 +12,11 @@ export const SITE = {
   name: COMPANY.brand,
   title: 'SigmaKraft Studios | Free Browser Games to Play Online',
   description:
-    'Play free browser games by SigmaKraft Studios, an independent game company in India: Puffo Dash, Zoovator, Raybloom, Shellfort and more. No download needed.',
+    'Play free browser games by SigmaKraft Studios, an independent game company in India: Puffo Dash, Zoovator, Raybloom, Shellfort and more. Also on Roblox and Android.',
   image: '/logo.jpeg',
   share: '/share-3d.jpg',
   // Change this day when page texts change. A false date makes Google ignore it.
-  updated: '2026-12-29',
+  updated: '2027-01-01',
 }
 
 export const ABOUT_TEXT =
@@ -43,31 +43,31 @@ export const GAMES = COMING.map((g) => ({ name: g.name, platform: g.play ? 'Andr
 export const FAQ = [
   {
     q: 'What is SigmaKraft Studios?',
-    a: 'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original premium casual games for mobile and the web.',
+    a: 'SigmaKraft Studios is an independent game company based in India. We design, build and publish our own original premium casual games for the web, Android and Roblox.',
   },
   {
     q: 'Which games has SigmaKraft Studios made?',
-    a: `Eight of our browser games are free to play on GamePix: ${LIST}. Color Sort: Water Sort Puzzle and Star Lift: Stack Tower Game are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
+    a: `Eight of our browser games are free to play on GamePix: ${LIST}. All eight are also on Roblox, together with Avalunch! and Colony Ridge. Color Sort: Water Sort Puzzle and Star Lift: Stack Tower Game are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
   },
   {
     q: 'Where can I play SigmaKraft Studios games?',
-    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Our Android games Color Sort and Star Lift are on Google Play.',
+    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Ten of our games also have a Roblox version, for players aged 16 and over for now. Our Android games Color Sort and Star Lift are on Google Play.',
   },
   {
     q: 'Are SigmaKraft Studios games free to play?',
-    a: 'Yes. Our games are free to play. Ads pay for them: the browser games can show an ad at a break in the game, and reward videos are always your choice.',
+    a: 'Yes. Our games are free to play. Ads pay for the browser and Android games: the browser games can show an ad at a break in the game, and reward videos are always your choice.',
   },
   {
     q: 'Do I need an account to play?',
-    a: 'No. There is no account or sign-up. Your progress stays on your own device or in your browser, and we do not run any servers that hold your data.',
+    a: 'Not for our browser and Android games. Your progress stays on your own device or in your browser. Only the Roblox versions need a Roblox account, and Roblox saves your progress there.',
   },
   {
     q: 'Does SigmaKraft Studios collect my personal data?',
-    a: 'We do not collect personal information about you ourselves. Our games show ads through third-party ad services, which collect certain device or technical information to serve and measure those ads. The Privacy Policy explains this in full.',
+    a: 'We do not collect personal information about you ourselves. Our browser and Android games show ads through third-party ad services, which collect certain device or technical information to serve and measure those ads. The Privacy Policy explains this in full.',
   },
   {
     q: 'Which platforms are SigmaKraft Studios games available on?',
-    a: 'Our games are made for Android and for web browsers.',
+    a: 'Our games run in web browsers, on Android and on Roblox.',
   },
   {
     q: 'Does SigmaKraft Studios build games for clients?',

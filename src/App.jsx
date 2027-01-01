@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronsUp, Coins, Play, Trophy, Volume2,
 import StackGame from './StackGame.jsx'
 import { COMPANY, SOCIAL, show, fullAddress } from './company.js'
 import { ABOUT_TEXT, FAQ } from './content.js'
-import { APPS, COMING, WEB_GAMES } from './games.js'
+import { APPS, COMING, ROBLOX_GAMES, WEB_GAMES } from './games.js'
 import { COLORS } from './palette.js'
 import { setSound, sfx } from './sound.js'
 import { QUESTS, QUEST_COINS, usePlayer } from './player.js'
@@ -12,6 +12,7 @@ import { QUESTS, QUEST_COINS, usePlayer } from './player.js'
 const STOPS = [
   { slug: 'sigmakraft', id: 'top', word: 'SigmaKraft', label: 'Start' },
   ...WEB_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'games', word: g.name, label: g.name, game: g })),
+  ...ROBLOX_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'roblox', word: g.name, label: g.name, game: g })),
   ...APPS.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'android', word: g.short, label: g.short, game: g })),
   { slug: 'soon', id: 'soon', word: 'Next up', label: 'More for Android' },
   { slug: 'studio', id: 'about', word: 'The studio', label: 'The studio' },
@@ -26,7 +27,7 @@ const at = (id) => STOPS.findIndex((s) => s.id === id)
 const RULES = [
   ['Easy to start.', 'One button, one finger, one idea.'],
   ['Free, paid for by ads.', 'Reward videos are always your choice.'],
-  ['Nothing to sign up for.', 'Your progress stays on your device.'],
+  ['No sign-up in the browser.', 'Your progress stays on your device.'],
   ['Our own ideas.', 'We do not build games for clients.'],
 ]
 
@@ -37,7 +38,7 @@ function Start({ go }) {
       <h1 className="card-title">
         <span className="mb-2 block font-sans text-lg font-bold leading-tight">SigmaKraft Studios</span> Drive through our games
       </h1>
-      <p className="mt-3 text-lg leading-snug">
+      <p className="extra mt-3 text-lg leading-snug">
         We are a game studio in India, and our free games live along this road. Grab coins, smash walls, poke
         the toys, and play the ones you like.
       </p>
@@ -45,10 +46,10 @@ function Start({ go }) {
         <button type="button" onClick={() => go(1)} className="btn btn-ink">
           <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Start driving
         </button>
-        <a href="/games/" className="link">See all games</a>{' '}
-        <a href="/testers/" className="link ml-4">Test our Android games</a>
+        <a href="/games/" className="link mr-4">See all games</a>{' '}
+        <a href="/testers/" className="link">Test our Android games</a>
       </div>
-      <p className="mt-4 font-semibold">
+      <p className="extra mt-4 font-semibold">
         <span className="hidden md:inline">Scroll or hold the arrow keys to drive. Space jumps.</span>
         <span className="md:hidden">Swipe up to drive. Tap the car to jump.</span>
       </p>
@@ -73,17 +74,17 @@ function Game({ g, active, onPlay }) {
   return (
     <>
       {g.app ? (
-        <img src={g.img('cover.jpg')} alt={`${g.name}, a ${g.kind}`} width="1280" height="720" loading="lazy" className="card-media" />
+        <img src={g.img('card.jpg')} alt={`${g.name}, a ${g.kind}`} width="640" height="360" className="card-media" />
       ) : (
         <video ref={video} muted loop playsInline preload="none" poster={g.img('card.jpg')} aria-label={`${g.name} gameplay`} className="card-media" />
       )}
       <h2 className="card-title md:mt-4"><a href={g.page}>{g.name}</a></h2>
       <p className="mt-2 text-lg leading-snug">{g.tagline}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a href={g.play} target="_blank" rel="noopener" onClick={onPlay} className="btn btn-ink" aria-label={g.app ? `Get ${g.name} on Google Play` : `Play ${g.name} on GamePix`}>
-          <Play className="h-5 w-5 fill-current" aria-hidden="true" /> {g.app ? 'Google Play' : 'Play free'}
+        <a href={g.play} target="_blank" rel="noopener" onClick={onPlay} className="btn btn-ink" aria-label={g.app ? `Get ${g.name} on Google Play` : `Play ${g.name} on ${g.only ? 'Roblox' : 'GamePix'}`}>
+          <Play className="h-5 w-5 fill-current" aria-hidden="true" /> {g.app ? 'Google Play' : g.only ? 'Play on Roblox' : 'Play free'}
         </a>
-        {g.roblox && <a href={g.roblox} target="_blank" rel="noopener" className="link" aria-label={`Play ${g.name} on Roblox`}>On Roblox</a>}
+        {g.roblox && !g.only && <a href={g.roblox} target="_blank" rel="noopener" className="link" aria-label={`Play ${g.name} on Roblox`}>On Roblox</a>}
         <a href={g.page} className="link" aria-label={`How to play ${g.name}`}>How to play</a>
       </div>
     </>
@@ -172,9 +173,9 @@ function Hq({ onLegal, go }) {
     <>
       <h2 className="card-title" id="contact">Found a bug? Got an idea?</h2>
       <p className="mt-3 text-lg">We read every mail.</p>
-      <a href={`mailto:${COMPANY.email}`} className="link mt-2 inline-block break-all text-lg">{COMPANY.email}</a>
-      <p className="mt-4 leading-relaxed">
-        {COMPANY.brand}, {COMPANY.country}. We create and publish our own games for Android and web browsers.
+      <a href={`mailto:${COMPANY.email}`} className="link mt-2 inline-block break-all text-base min-[360px]:text-lg">{COMPANY.email}</a>
+      <p className="extra mt-4 leading-relaxed">
+        {COMPANY.brand}, {COMPANY.country}. We create and publish our own games for web browsers, Android and Roblox.
       </p>
       {rows.map(([k, v]) => (
         <p key={k} className="mt-1"><strong>{k}:</strong> {v}</p>
@@ -201,11 +202,11 @@ function Hud({ game, go, sound, toggleSound, openQuests }) {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-5">
       <a href="#top" onClick={(e) => { e.preventDefault(); go(0) }} className="hud !py-1 !pl-1" aria-label="SigmaKraft Studios, back to the start">
-        <img src="/logo.jpeg" alt="" width="40" height="40" className="h-10 w-10 rounded-full object-cover" />
+        <img src="/logo.jpeg" alt="" width="40" height="40" className="h-10 w-10 shrink-0 rounded-full object-cover" />
         <span className="hidden sm:inline">SigmaKraft</span>
       </a>
       <nav aria-label="Main" className="hidden gap-2 lg:flex">
-        {[['Games', 'games'], ['Android', 'android'], ['Studio', 'about'], ['Contact', 'hq']].map(([t, id]) => (
+        {[['Games', 'games'], ['Roblox', 'roblox'], ['Android', 'android'], ['Studio', 'about'], ['Contact', 'hq']].map(([t, id]) => (
           <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(at(id)) }} className="hud hover:bg-sun">{t}</a>
         ))}
       </nav>
@@ -228,14 +229,14 @@ function Hud({ game, go, sound, toggleSound, openQuests }) {
 function Controls({ stop, go, jump }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between gap-2 p-3 sm:p-5">
-      <nav aria-label="Road map" className="pointer-events-auto hidden items-center rounded-full border-[3px] border-ink bg-white px-2 py-1 md:flex">
+      <nav aria-label="Road map" className="pointer-events-auto hidden items-center rounded-full border-[3px] border-ink bg-white px-2 py-1 lg:flex">
         {STOPS.map((s, i) => (
           <button key={s.slug} type="button" onClick={() => go(i)} aria-label={`Drive to ${s.label}`} title={s.label} aria-current={i === stop} className="group grid h-8 w-8 place-items-center">
             <span className={`block rounded-full border-ink transition-all duration-200 group-hover:scale-125 ${i === stop ? 'h-6 w-6 border-[3px]' : 'h-4 w-4 border-2'}`} style={{ background: s.bg }} />
           </button>
         ))}
       </nav>
-      <p className="hud md:hidden">{stop + 1}/{STOPS.length}</p>
+      <p className="hud stop-count lg:hidden">{stop + 1}/{STOPS.length}</p>
       <div className="pointer-events-auto flex gap-2">
         <button type="button" onClick={() => go(stop - 1)} disabled={stop === 0} aria-label="Previous stop" className="pad"><ArrowLeft strokeWidth={3.2} aria-hidden="true" /></button>
         <button type="button" onClick={jump} aria-label="Jump" className="pad !bg-sun"><ChevronsUp strokeWidth={3.2} aria-hidden="true" /></button>
@@ -311,7 +312,7 @@ const Stop = memo(function Stop({ s, active, flat, last, go, award, openBonus })
   )
   return (
     <section id={s.id} aria-label={s.label} className={last ? 'h-[100svh]' : 'h-[135svh]'} style={flat ? { background: s.bg } : undefined}>
-      <div className="sticky top-0 flex h-[100svh] items-end justify-center px-3 pb-[5.25rem] md:items-center md:justify-start md:px-[5vw] md:pb-6">
+      <div className="sticky top-0 flex stop-view h-[100svh] items-end justify-center px-3 pb-[5.25rem] md:items-center md:justify-start md:px-[5vw] md:pb-6">
         <div className="card">{card}</div>
       </div>
     </section>
@@ -566,7 +567,7 @@ export default function App() {
         </Dialog>
       )}
       {game.toast && (
-        <div key={game.toast.key} role="status" className="pointer-events-none fixed left-1/2 top-20 z-50 flex w-max max-w-[calc(100vw-1.5rem)] animate-pop items-center gap-3 rounded-full border-[3px] border-ink bg-white px-6 py-3 font-display text-lg leading-tight">
+        <div key={game.toast.key} role="status" className="pointer-events-none fixed left-1/2 top-40 z-50 md:bottom-24 md:top-auto flex w-max max-w-[calc(100vw-1.5rem)] animate-pop items-center gap-3 rounded-full border-[3px] border-ink bg-white px-6 py-3 font-display text-lg leading-tight">
           <Trophy className="h-6 w-6 shrink-0" aria-hidden="true" /> {game.toast.title} {game.toast.text}
         </div>
       )}

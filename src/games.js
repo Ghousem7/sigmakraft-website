@@ -19,7 +19,7 @@ export const testLink = (g) => `https://play.google.com/apps/testing/${g.slug ==
 export const WEB_GAMES = [
   {
     slug: 'puffo-dash', roblox: 'https://www.roblox.com/games/106621957644906',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     seoTitle: 'One Button Runner Game Online',
     h1: 'One button runner game',
     desc: 'Play Puffo Dash, a free one button runner: hold to grow and smash walls, let go to shrink under pipes and bees. Four worlds, four bosses, no download.',
@@ -43,7 +43,7 @@ export const WEB_GAMES = [
   },
   {
     slug: 'zoovator', roblox: 'https://www.roblox.com/games/88819927339270',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     seoTitle: 'Animal Hotel Elevator Game Online',
     h1: 'Animal hotel elevator game',
     desc: 'Run the only lift of an animal hotel in this free hotel elevator game. Pick up guests before they lose patience and earn tips. Plays in your browser.',
@@ -67,11 +67,11 @@ export const WEB_GAMES = [
   },
   {
     slug: 'raybloom', roblox: 'https://www.roblox.com/games/76394110398313',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     seoTitle: 'Mirror Light Puzzle Game Online',
     h1: 'Mirror light puzzle game',
     desc: 'Turn mirrors and bend sunlight to wake every flower in this free mirror light puzzle game. 75 levels and a puzzle of the day, in your browser.',
-    about: ['How the mirror light puzzles work', 'Every level of this mirror light puzzle game starts with a ray of sunlight that does not reach the flowers yet. Turn one mirror and the whole path of the light changes. A flower opens only for its own colour, so look at the colours first and then follow the ray back from the sun. A purple flower needs red and blue light together. Hedgehogs are asleep and must get no light at all. Every fifth level is played at night: keep the beam on the beetles and moths until they pop, and save the Sunburst for the big wave. If you are stuck, the hint shows which mirror to turn next.'],
+    about: ['How the mirror light puzzles work', 'Every level of this mirror light puzzle game starts with a ray of sunlight that does not reach the flowers yet. Turn one mirror and the whole path of the light changes. A flower opens only for its own colour, so look at the colours first and then follow the ray back from the sun. A purple flower needs red and blue light together. Hedgehogs are asleep and must get no light at all. From level 10 on, every fifth level is played at night: keep the beam on the beetles and moths until they pop, and save the Sunburst for the big wave. If you are stuck, the hint shows which mirror to turn next.'],
     facts: [['Length','75 levels in five gardens, plus a puzzle of the day'],['Good for','Players who like logic puzzles']],
     name: 'Raybloom',
     genre: 'Puzzle',
@@ -115,7 +115,7 @@ export const WEB_GAMES = [
   },
   {
     slug: 'tippy-boat', roblox: 'https://www.roblox.com/games/128203238884451',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     seoTitle: 'Boat Balance & Cargo Stacking Game',
     h1: 'Boat balance game online',
     desc: 'Free boat balance game: stack cargo with a crane, keep the boat level and sail home past waves, gulls and the Kraken. 60 levels, no download.',
@@ -139,7 +139,7 @@ export const WEB_GAMES = [
   },
   {
     slug: 'eeloop', roblox: 'https://www.roblox.com/games/100168500323895',
-    updated: '2026-12-29',
+    updated: '2027-01-01',
     seoTitle: 'Free Eel Game Online, Ocean Survival',
     h1: 'Ocean eel game online',
     desc: 'Free eel game in your browser: swim a glowing circle around sea animals and catch them all. Pick powers and beat three giant sea bosses. No download.',
@@ -162,7 +162,8 @@ export const WEB_GAMES = [
     faq: [{ q: 'Do I lose my powers after a lost dive in Eeloop?', a: 'No. Powers, pearls and upgrades are all kept.' }],
   },
   {
-    slug: 'moletrain',
+    slug: 'moletrain', roblox: 'https://www.roblox.com/games/124759000666099',
+    updated: '2027-01-01',
     seoTitle: 'Free Digging and Mining Game',
     desc: 'Play Moletrain free in your browser: drive a train with a giant drill, fill the wagons with gems and free caged animals to build Mole Town.',
     facts: [['Length','Eight underground layers and four bosses'],['Good for','Players who like digging and upgrades']],
@@ -183,7 +184,8 @@ export const WEB_GAMES = [
     faq: [{ q: 'How do I free the animals in Moletrain?', a: 'Follow the yellow arrow to the cage, break it with your drill and go home. The animal then moves into Mole Town.' }],
   },
   {
-    slug: 'flingstorm',
+    slug: 'flingstorm', roblox: 'https://www.roblox.com/games/98263754017225',
+    updated: '2027-01-01',
     seoTitle: 'Free Arcade Storm Game',
     desc: 'Play Flingstorm free in your browser: whirl fruit into a ring and fling it at the smog to bring the colours back. 60 levels, 12 worlds, 12 bosses.',
     facts: [['Length','60 levels in 12 worlds, 12 bosses'],['Good for','Players who like fast arcade action']],
@@ -194,12 +196,12 @@ export const WEB_GAMES = [
     intro:
       'Flingstorm is a free online arcade game where you are a little storm that brings the colours back. Whirl fruit into a ring around you, then fling it at the smog that turned the garden grey.',
     sections: [
-      ['Your ring is sword and shield', 'Apples, pumpkins and more fly into your ring as you pass. A full ring gives a super throw and also protects you, so choose the moment to let go.'],
+      ['Your ring is sword and shield', 'Apples, pumpkins and more fly into your ring as you pass. A full ring protects you and throws itself when smog comes near. Throw sooner yourself when the moment is right.'],
       ['Bring the garden back', 'Pick new powers along the way, guard the little tree and watch the colours return. There are 60 levels in 12 worlds, each with its own boss.'],
     ],
     controls: [
-      ['Computer', 'Move the mouse and the storm follows. Click to throw. Or use WASD or the arrow keys and Space.'],
-      ['Phone', 'Drag a finger to move and let go to throw.'],
+      ['Computer', 'Move the mouse and the storm follows. A full ring throws itself, a click throws sooner. Or use WASD or the arrow keys and Space.'],
+      ['Phone', 'Drag a finger to move. A full ring throws itself, letting go throws sooner.'],
     ],
     faq: [{ q: 'How do I make a super throw in Flingstorm?', a: 'Fill the whole ring with fruit before you throw.' }],
   },
@@ -209,6 +211,69 @@ export const WEB_GAMES = [
   page: `/games/${g.slug}/`,
   img: (file) => `/games/${g.slug}/${file}`,
   faq: [FREE(g.name), PHONE(g.name), ...g.faq],
+}))
+
+// Games that are public on Roblox only. The browser versions are not out yet.
+const ROBLOX_FAQ = (name) => [
+  { q: `Is ${name} free?`, a: `Yes. ${name} is free to play on Roblox.` },
+  { q: `Do I need an account for ${name}?`, a: 'Yes, a Roblox account. Your progress is saved there. For now the game is for players aged 16 and over.' },
+]
+export const ROBLOX_GAMES = [
+  {
+    slug: 'avalunch',
+    name: 'Avalunch!',
+    roblox: 'https://www.roblox.com/games/127213056006225',
+    updated: '2027-01-01',
+    seoTitle: 'Hungry Snowball Game on Roblox',
+    h1: 'Hungry snowball game on Roblox',
+    genre: 'Arcade',
+    kind: 'rolling snowball game on Roblox',
+    tagline: 'This snowball eats everything.',
+    desc: 'Play Avalunch! free on Roblox: roll a hungry snowball downhill, eat everything smaller than you and smash the fortress. 72 levels and six bosses.',
+    intro:
+      'Avalunch! is a free Roblox game where you are a very hungry snowball. Roll down the mountain, eat everything that is smaller than you and grow until houses fit in your mouth.',
+    sections: [
+      ['Eat, stick, grow', 'Carrots, penguins, cows, taxis and even skyscrapers: whatever you eat sticks to you. Things that turn red are still too big, so roll around them. There are 80 foods to find for your menu card.'],
+      ['Smash the fortress', 'At the bottom of each slope stands a fortress with ten walls. The bigger you are, the more walls you break. Six bosses wait on the way, from the yeti to the lava giant, and you can eat them too.'],
+    ],
+    facts: [['Length', '72 levels in six places, from a snow village to a volcano'], ['Good for', 'Players who like growing bigger and short rounds']],
+    controls: [
+      ['Computer', 'Steer with the mouse, or with A and D or the arrow keys. A gamepad works too.'],
+      ['Phone', 'Slide a finger to steer.'],
+    ],
+    faq: [{ q: 'Can I play Avalunch! with friends?', a: 'Yes. Up to eight players share a server, and friends on the mountain bring everybody more coins.' }],
+  },
+  {
+    slug: 'colony-ridge',
+    name: 'Colony Ridge',
+    roblox: 'https://www.roblox.com/games/119427749493510',
+    updated: '2027-01-01',
+    seoTitle: 'Alien Strategy Game on Roblox',
+    h1: 'Alien battle strategy game on Roblox',
+    genre: 'Strategy',
+    kind: 'army strategy game on Roblox',
+    tagline: 'Climb the mountain. Destroy the hive.',
+    desc: 'Play Colony Ridge free on Roblox: build camps, train 12 kinds of soldiers and push up the mountain to the alien hive. 40 missions and five bosses.',
+    intro:
+      'Colony Ridge is a free Roblox strategy game where your base stands at the bottom of a mountain and the alien hive at the top. Build camps, train soldiers and push up ledge by ledge.',
+    sections: [
+      ['Every camp has its own flag', 'Each camp trains its own kind of soldier, 12 kinds from troopers to big mechs. Move the flag of a camp and its soldiers follow. Send the shields first and keep the medics behind them.'],
+      ['Hold the ledges', 'Place guns, missiles and freezers on the ledges and drill for crystals. 35 kinds of aliens come down in waves, and five bosses lead them. Blueprints you win make your soldiers stronger.'],
+    ],
+    facts: [['Length', '40 missions in eight places, then Last Stand without an end'], ['Good for', 'Players who like strategy and building an army']],
+    controls: [
+      ['Computer', 'Click the buttons to build and train. Click the path to put a flag there.'],
+      ['Phone', 'Tap the buttons to build and train. Tap the path to put a flag there.'],
+    ],
+    faq: [{ q: 'Is there an endless mode in Colony Ridge?', a: 'Yes. In Last Stand the waves never stop, and you see how long you can hold.' }],
+  },
+].map((g) => ({
+  ...g,
+  only: 'roblox',
+  play: g.roblox,
+  page: `/games/${g.slug}/`,
+  img: (file) => `/games/${g.slug}/${file}`,
+  faq: [...ROBLOX_FAQ(g.name), ...g.faq],
 }))
 
 // Android apps. An app gets a page and a Google Play button only once it is
@@ -293,4 +358,4 @@ export const COMING = [
   { slug: 'block-bloom', name: 'Block Bloom: Garden Puzzle', tagline: 'Drop blocks, match colours and grow flowers.', genre: 'Puzzle' },
 ]
 
-export const ALL_GAMES = [...WEB_GAMES, ...APPS]
+export const ALL_GAMES = [...WEB_GAMES, ...ROBLOX_GAMES, ...APPS]

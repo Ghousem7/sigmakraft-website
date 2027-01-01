@@ -71,7 +71,7 @@ function zoovator(g) {
   box(lift, 1.1, 0.42, 0.2, '#3a1f5c', [0, 3.2, 0.9])
   ball(lift, 0.13, mat('#49e07a', { emissive: '#49e07a', emissiveIntensity: 0.7 }), [-0.26, 3.2, 1.0])
   ball(lift, 0.13, mat('#ff8a2b', { emissive: '#ff8a2b', emissiveIntensity: 0.5 }), [0.26, 3.2, 1.0])
-  ;[-0.5, 0.5].forEach((x) => cyl(lift, 0.04, 0.04, 2.4, '#5b4a80', [x, 4.4, -0.2]))
+  ;[-0.5, 0.5].forEach((x) => cyl(lift, 0.04, 0.04, 1.1, '#5b4a80', [x, 3.75, -0.2]))
   const crew = []
   const body = (x, z, r, c, belly) => {
     const a = group(lift, [x, 0.12, z])
@@ -539,6 +539,106 @@ function starlift(g) {
   }
 }
 
+// The hungry snowball with its lunch stuck to it. A tap makes it jump and bite.
+function avalunch(g) {
+  cyl(g, 2.3, 2.45, 0.2, '#e8f6ff', [0, 0.1, 0], undefined, 64)
+  const b = group(g, [0, 1.62, 0])
+  ball(b, 1.42, '#ffffff')
+  eyes(b, 0.4, 0.45, [0, 0.38, 1.18], 0.26)
+  brow(b, 0.62, [-0.5, 0.95, 1.16], -0.22)
+  brow(b, 0.62, [0.5, 0.95, 1.16], 0.22)
+  const jaw = group(b, [0, -0.45, 1.3], [0.28, 0, 0])
+  mouth(jaw, 0.42, [0, 0, 0])
+  box(jaw, 0.34, 0.13, 0.08, '#ffffff', [0, 0.25, 0.1], undefined, 0.03)
+  blush(b, 0.19, [-0.92, -0.18, 1.02])
+  blush(b, 0.19, [0.92, -0.18, 1.02])
+  const man = group(b, [0.1, 1.38, 0], [0, 0, -0.08])
+  ball(man, 0.4, '#ffffff', [0, 0.22, 0])
+  ball(man, 0.28, '#ffffff', [0, 0.75, 0])
+  ring(man, 0.24, 0.07, '#f0334b', [0, 0.54, 0], [PI / 2, 0, 0])
+  ;[-0.1, 0.1].forEach((x) => ball(man, 0.04, '#1a1636', [x, 0.82, 0.26]))
+  add(man, new THREE.ConeGeometry(0.06, 0.28, 12), '#ff8a1f', [0, 0.74, 0.38], 1, [PI / 2, 0, 0])
+  cyl(man, 0.3, 0.3, 0.05, '#5a2fb0', [0, 0.98, 0])
+  cyl(man, 0.19, 0.19, 0.3, '#5a2fb0', [0, 1.13, 0])
+  const carrot = group(b, [-0.95, 1.1, 0.2], [0, 0, 0.65])
+  add(carrot, new THREE.ConeGeometry(0.2, 0.8, 20), '#ff8a1f', [0, 0.1, 0], 1, [PI, 0, 0])
+  ;[-0.25, 0, 0.25].forEach((a) => add(carrot, new THREE.ConeGeometry(0.06, 0.4, 10), '#2f9e44', [a * 0.5, 0.65, 0], 1, [0, 0, -a]))
+  const gift = group(b, [1.12, 0.95, 0.15], [0.1, 0.3, -0.7])
+  box(gift, 0.62, 0.56, 0.62, '#f0334b')
+  box(gift, 0.14, 0.59, 0.65, '#ffcf33', undefined, undefined, 0.02)
+  ;[-0.12, 0.12].forEach((x) => ring(gift, 0.11, 0.04, '#ffcf33', [x, 0.36, 0]))
+  const bird = group(b, [-1.42, 0.12, 0.35], [0, -0.35, 0.7])
+  ball(bird, 0.34, '#242a55', [0, 0, 0], [0.9, 1.15, 0.9])
+  ball(bird, 0.25, '#ffffff', [0, -0.05, 0.16], [0.9, 1.1, 0.7])
+  eyes(bird, 0.08, 0.11, [0, 0.2, 0.28], 0.2)
+  add(bird, new THREE.ConeGeometry(0.07, 0.18, 10), '#ff8a1f', [0, 0.08, 0.38], 1, [PI / 2, 0, 0])
+  const crumbs = Array.from({ length: 7 }, (_, i) => ball(g, 0.1 + (i % 3) * 0.04, '#ffffff'))
+  return (t, k) => {
+    const hop = arc((1 - k) * 1.3) * (k > 0 ? 1 : 0)
+    b.position.y = 1.62 + Math.abs(sin(t * 2.2)) * 0.07 + hop * 0.75
+    b.rotation.z = sin(t * 1.5) * 0.1
+    b.rotation.x = sin(t * 2.2) * 0.04 - hop * 0.18
+    jaw.scale.setScalar(1 + max(0, sin(t * 4.4)) * 0.12 + hop * 0.5)
+    crumbs.forEach((c, i) => {
+      const q = (t * 0.45 + i / 7) % 1
+      c.position.set(cos(i * 2.4) * (1.4 + q * 0.9), 0.3 + arc(q) * (0.5 + hop), sin(i * 2.4) * (1.2 + q * 0.7))
+      c.scale.setScalar((0.1 + (i % 3) * 0.04) * (1 - q * 0.6))
+    })
+  }
+}
+
+// The base, a trooper with his flag, and an alien who wants it. A tap fires.
+function colony(g) {
+  const sand = '#ff9f4a'
+  box(g, 4.6, 0.5, 2.5, '#a5532a', [0, 0.25, 0], undefined, 0.2)
+  box(g, 4.7, 0.16, 2.6, sand, [0, 0.52, 0], undefined, 0.08)
+  box(g, 2.0, 0.9, 1.6, '#a5532a', [1.3, 0.95, -0.4], undefined, 0.2)
+  box(g, 2.1, 0.16, 1.7, sand, [1.3, 1.44, -0.4], undefined, 0.08)
+  const base = group(g, [-1.35, 0.6, -0.45])
+  cyl(base, 0.82, 0.92, 0.75, '#e9e6f5', [0, 0.37, 0])
+  ring(base, 0.84, 0.1, '#ff8a1f', [0, 0.78, 0], [PI / 2, 0, 0])
+  add(base, new THREE.SphereGeometry(0.82, 36, 18, 0, PI * 2, 0, PI / 2), '#1fb3c8', [0, 0.78, 0])
+  box(base, 0.42, 0.55, 0.1, '#3a2a5f', [0.1, 0.28, 0.86], undefined, 0.04)
+  cyl(base, 0.03, 0.03, 0.7, '#c9cbe0', [0, 1.9, 0])
+  const lamp = ball(base, 0.11, mat('#ff4058', { emissive: '#ff2040', emissiveIntensity: 0.7 }), [0, 2.28, 0])
+  const man = group(g, [-0.35, 0.6, 0.62], [0, 0.55, 0])
+  ;[-0.16, 0.16].forEach((x) => box(man, 0.24, 0.42, 0.34, '#3a2a5f', [x, 0.2, 0], undefined, 0.09))
+  box(man, 0.72, 0.68, 0.5, '#ff8a1f', [0, 0.72, 0], undefined, 0.18)
+  ball(man, 0.48, '#ffffff', [0, 1.38, 0])
+  ball(man, 0.35, mat('#35d0ff', { roughness: 0.08 }), [0, 1.36, 0.22], [1.05, 0.72, 0.85])
+  const gun = group(man, [0.28, 0.76, 0.38], [0, 0.55, 0])
+  box(gun, 0.2, 0.24, 0.95, '#ffcf33', [0, 0, 0.1], undefined, 0.07)
+  cyl(gun, 0.08, 0.08, 0.35, '#3a2a5f', [0, 0, 0.7], [PI / 2, 0, 0])
+  const flag = group(g, [0.42, 0.6, -0.1])
+  cyl(flag, 0.05, 0.05, 2.5, '#ffffff', [0, 1.25, 0])
+  const cloth = group(flag, [0, 2.1, 0])
+  box(cloth, 0.95, 0.62, 0.07, '#ffcf33', [0.5, 0, 0], undefined, 0.03)
+  ;[-0.1, 0.14].forEach((y) => [-1, 1].forEach((s) => box(cloth, 0.3, 0.09, 0.1, '#ffffff', [0.5 + s * 0.1, y, 0], [0, 0, -s * 0.7], 0.03)))
+  const bug = group(g, [1.55, 2.25, -0.2], [0, -0.35, 0])
+  ball(bug, 0.72, '#35c96b')
+  ball(bug, 0.5, '#8ff0a4', [0, -0.16, 0.34], [1, 0.8, 0.7])
+  eyes(bug, 0.24, 0.27, [0, 0.24, 0.56], 0.25)
+  brow(bug, 0.34, [-0.28, 0.58, 0.58], -0.35)
+  brow(bug, 0.34, [0.28, 0.58, 0.58], 0.35)
+  mouth(bug, 0.2, [0, -0.2, 0.7])
+  ;[-1, 0, 1].forEach((s) => add(bug, new THREE.ConeGeometry(0.15, 0.5, 14), '#fff0cf', [s * 0.42, 0.82 - Math.abs(s) * 0.16, 0], 1, [0, 0, -s * 0.5]))
+  ;[-0.34, 0.34].forEach((x) => ball(bug, 0.22, '#249a50', [x, -0.62, 0.15], [1, 0.7, 1.3]))
+  const shots = [0, 1, 2].map(() => ball(g, 0.13, mat('#9ff4ff', { emissive: '#35d0ff', emissiveIntensity: 1 })))
+  return (t, k) => {
+    lamp.scale.setScalar(0.11 * (1 + max(0, sin(t * 4)) * 0.4))
+    man.position.y = 0.6 + Math.abs(sin(t * 2.4)) * 0.04
+    gun.position.z = 0.38 - (k > 0 ? Math.abs(sin((1 - k) * PI * 3)) * 0.14 : 0)
+    cloth.rotation.y = sin(t * 2.6) * 0.22
+    bug.position.y = 2.25 + Math.abs(sin(t * 2.9)) * 0.14 + arc((1 - k) * 1.5 - 0.3) * (k > 0 ? 0.5 : 0)
+    bug.rotation.z = sin(t * 1.9) * 0.07 + (k > 0 ? sin((1 - k) * PI * 8) * 0.16 * k : 0)
+    shots.forEach((s, i) => {
+      const q = (1 - k) * 2.4 - i * 0.35
+      s.visible = k > 0 && q > 0 && q < 1
+      s.position.set(0.15 + q * 1.2, 1.45 + q * 0.75, 1.1 - q * 0.7)
+    })
+  }
+}
+
 export const BUILD = {
   sigmakraft: mascot,
   'puffo-dash': puffo,
@@ -549,6 +649,8 @@ export const BUILD = {
   eeloop,
   moletrain,
   flingstorm,
+  avalunch,
+  'colony-ridge': colony,
   'color-sort': colorsort,
   'star-lift': starlift,
 }

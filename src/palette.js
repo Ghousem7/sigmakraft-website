@@ -9,6 +9,8 @@ export const COLORS = {
   eeloop: { bg: '#2B59FF', light: true },
   moletrain: { bg: '#FFC46B' },
   flingstorm: { bg: '#FF7C9C' },
+  avalunch: { bg: '#A9E4FF' },
+  'colony-ridge': { bg: '#6B3FD4', light: true },
   'color-sort': { bg: '#CDB8FF' },
   'star-lift': { bg: '#FFA6F2' },
   soon: { bg: '#FFE27A' },

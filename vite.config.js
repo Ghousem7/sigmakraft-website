@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import { COMPANY } from './src/company.js'
 import { ABOUT_TEXT, FAQ, GAMES, ORG, SITE } from './src/content.js'
 import { esc, gamePage, gameSchema, ld } from './src/gamePage.js'
-import { ALL_GAMES, APPS, WEB_GAMES } from './src/games.js'
+import { ALL_GAMES, APPS, ROBLOX_GAMES, WEB_GAMES } from './src/games.js'
 import { SITE_PAGES } from './src/sitePages.js'
 
 // Search engines and AI answer engines that do not run JavaScript would
@@ -37,6 +37,7 @@ function seo() {
         <p><a href="/games/">All games</a> · <a href="/about/">About SigmaKraft Studios</a></p>
         <h2>Our games</h2>
         ${WEB_GAMES.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Play ${esc(g.name)} on GamePix</a></p>`).join('\n        ')}
+        ${ROBLOX_GAMES.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Play ${esc(g.name)} on Roblox</a></p>`).join('')}
         ${APPS.map((g) => `<h3><a href="${g.page}">${esc(g.name)}</a></h3><p>${esc(g.intro)} <a href="${g.play}">Get ${esc(g.short)} on Google Play</a></p>`).join('')}
         <ul>${GAMES.map((g) => `<li>${esc(g.name)} (${esc(g.platform)})</li>`).join('')}</ul>
         <h2>Frequently asked questions</h2>
@@ -116,13 +117,13 @@ function gamePages() {
         + (g.app ? '' : `<video:video><video:thumbnail_loc>${abs(g.img('cover.jpg'))}</video:thumbnail_loc><video:title>${esc(g.name)} gameplay</video:title><video:description>${esc(g.desc)}</video:description><video:content_loc>${abs(g.img('gameplay.mp4'))}</video:content_loc></video:video>`)
       const urls = [
         entry('/', picture(SITE.share)),
-        ...SITE_PAGES.filter((p) => !p.hidden).map((p) => entry(p.path, '', p.updated || (p.path === '/about/' ? '2026-12-24' : undefined))),
+        ...SITE_PAGES.filter((p) => !p.hidden).map((p) => entry(p.path, '', p.updated || (p.path === '/about/' ? '2027-01-01' : undefined))),
         ...ALL_GAMES.map((g) => entry(g.page, media(g), g.updated || SITE.updated)),
-        entry('/legal/privacy-policy.html', '', '2026-12-28'),
+        entry('/legal/privacy-policy.html', '', '2027-01-01'),
         entry('/legal/terms-and-conditions.html', '', '2026-12-17'),
       ]
       add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`)
-      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n- [All games](${SITE.url}/games/)\n- [About the studio](${SITE.url}/about/)\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## More Android games\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})${g.play ? ` ${g.play}` : ''}`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
+      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n- [All games](${SITE.url}/games/)\n- [About the studio](${SITE.url}/about/)\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}${g.roblox ? ` Roblox: ${g.roblox}` : ''}`).join('\n')}\n\n## Roblox games\n\n${ROBLOX_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## More Android games\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})${g.play ? ` ${g.play}` : ''}`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
     },
   }
 }

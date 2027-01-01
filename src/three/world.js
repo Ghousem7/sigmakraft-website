@@ -194,6 +194,7 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke, onPr
   let mouse = null
   let time = 0
   let wide = true
+  let sign = [1, 5.3] // size and height of the big names
   let dist = 18
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 }
 
@@ -201,6 +202,8 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke, onPr
     camera.aspect = w / h
     wide = camera.aspect > 1.1
     const half = Math.tan((camera.fov * PI) / 360)
+    // Narrow screens need smaller names, low ones lower names (the buttons are on top).
+    sign = wide ? [1, h < 520 ? 4.3 : 5.3] : [0.84, camera.aspect > 0.52 ? 4.2 : 5.1]
     dist = max(18.6, (wide ? 13.5 : 7.4) / (2 * half * camera.aspect))
     camera.updateProjectionMatrix()
   }, () => scene.environment && renderer.render(scene, camera))
@@ -252,7 +255,9 @@ export async function createWorld(canvas, { stops, onCoin, onSmash, onPoke, onPr
       const front = max(0, 1 - abs(off) * 2)
       s.base.rotation.y = -off * 0.9 + ptr.sx * 0.35 * front + sin(time * 0.6) * 0.1
       s.tick(time + i * 3, s.poke)
-      s.name.position.y = 5.3 + sin(time * 1.4 + i) * 0.08
+      s.name.scale.setScalar(sign[0])
+      s.name.position.x = wide || i % 2 ? 0 : -0.55 // the camera looks from the side at every second stop
+      s.name.position.y = sign[1] + sin(time * 1.4 + i) * 0.08
       s.name.rotation.y = -ptr.sx * 0.12
       s.looks.forEach(({ look, r }) => {
         look.position.x = ptr.sx * r * 0.36

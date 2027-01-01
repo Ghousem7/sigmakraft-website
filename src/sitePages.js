@@ -3,7 +3,7 @@
 import { COMPANY, SOCIAL } from './company.js'
 import { ABOUT_TEXT, FAQ, ORG, SITE } from './content.js'
 import { esc, ld } from './gamePage.js'
-import { ALL_GAMES, APPS, COMING, FIRST_TESTS, TEST_GROUP, WEB_GAMES, testLink } from './games.js'
+import { ALL_GAMES, APPS, COMING, FIRST_TESTS, ROBLOX_GAMES, TEST_GROUP, WEB_GAMES, testLink } from './games.js'
 
 const OUT = ALL_GAMES.length + COMING.filter((g) => g.play).length
 
@@ -63,12 +63,12 @@ const gamesPage = () => shell({
   path: '/games/',
   bg: '#5CC8FF',
   title: 'Free Browser Games by SigmaKraft Studios | No Download',
-  desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games for phone and computer, and two free games for Android. See which one fits you.`,
+  desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games, two Roblox games and two Android games. See which one fits you.`,
   graph: [ORG, crumbs('Games', '/games/'), {
     '@type': 'CollectionPage', name: 'All games by SigmaKraft Studios', url: `${SITE.url}/games/`, publisher: { '@id': ORG['@id'] },
     mainEntity: { '@type': 'ItemList', itemListElement: ALL_GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE.url}${g.page}` })) },
   }],
-  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Color Sort and Star Lift are free apps for Android.`)}
+  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Those eight, Avalunch! and Colony Ridge are on Roblox. Color Sort and Star Lift are free apps for Android.`)}
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">Which game should I play?</h2>
     <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-lg">
@@ -77,6 +77,9 @@ const gamesPage = () => shell({
     </table></div>
     <h2 class="title mt-20">Free browser games</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.map(card).join('')}</ul>
+    <h2 class="title mt-20">Only on Roblox</h2>
+    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Free on Roblox, for players aged 16 and over for now.</p>
+    <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${ROBLOX_GAMES.map(card).join('')}</ul>
     <h2 class="title mt-20">Android games</h2>
     <p class="mt-6 max-w-3xl text-xl leading-relaxed">Got an Android phone? You can try our browser games as apps before they are published. <a href="/testers/" class="link">Become a tester</a>.</p>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${APPS.map(card).join('')}</ul>
@@ -88,14 +91,14 @@ const aboutPage = () => shell({
   path: '/about/',
   bg: '#8FE0FF',
   title: 'About SigmaKraft Studios | Independent Game Company, India',
-  desc: 'SigmaKraft Studios is an independent game company in India that makes its own free casual games for web browsers and Android. Who we are and how to reach us.',
+  desc: 'SigmaKraft Studios is an independent game company in India that makes its own free casual games for browsers, Android and Roblox. Who we are and how to reach us.',
   graph: [ORG, crumbs('About', '/about/'), { '@type': 'AboutPage', name: 'About SigmaKraft Studios', url: `${SITE.url}/about/`, mainEntity: { '@id': ORG['@id'] } }],
   body: `${hero('#8FE0FF', 'About SigmaKraft Studios', ABOUT_TEXT)}
   <section class="wrap grid gap-14 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
     <div><h2 class="title">In short</h2><table class="mt-6 w-full text-left text-lg"><tbody>${[
       ['Name', esc(SITE.name)], ['What we do', 'Make and publish our own casual games'], ['Based in', esc(COMPANY.country)],
-      ['Platforms', 'Web browsers and Android'], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
-      ['Price', 'Free to play, with ads. Color Sort and Star Lift also have optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
+      ['Platforms', 'Web browsers, Android and Roblox'], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
+      ['Price', 'Free to play. Browser and Android games show ads. Color Sort and Star Lift also have optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
     ].map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top">${k}</th><td class="py-3">${v}</td></tr>`).join('')}</tbody></table><p class="mt-4 text-sm text-ink/70">We use AI tools in our work.</p></div>
     <div><h2 class="title">Our games</h2><ul class="mt-6 space-y-4 text-lg">${ALL_GAMES.map((g) => `<li><a href="${g.page}" class="link">${esc(g.name)}</a>: ${esc(g.tagline)}</li>`).join('')}</ul></div>
   </section>

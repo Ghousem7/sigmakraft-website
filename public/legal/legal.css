@@ -64,5 +64,11 @@ td, th { border: 2px solid var(--line); padding: 9px 11px; text-align: left; ver
 th { background: var(--card); color: var(--ink); }
 a { color: var(--sky); }
 ul { padding-left: 1.25em; }
+@media (max-width: 640px) {
+  body { padding: 18px 16px 60px; overflow-wrap: anywhere; }
+  h1 { font-size: 2em; }
+  table { display: block; overflow-x: auto; overflow-wrap: normal; }
+  td, th { min-width: 8.5em; }
+}
 li { margin: 0.35em 0; }
 .footer { margin-top: 3.5em; padding-top: 1.2em; border-top: 2px solid var(--line); color: var(--muted); font-size: 0.9em; }
