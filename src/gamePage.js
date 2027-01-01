@@ -2,7 +2,7 @@
 // so search engines and AI assistants read the full page without JavaScript.
 import { SOCIAL } from './company.js'
 import { ORG, SITE } from './content.js'
-import { ALL_GAMES } from './games.js'
+import { ALL_GAMES, liveOn } from './games.js'
 import { COLORS, textOn } from './palette.js'
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -149,6 +149,7 @@ export function gamePage(g, css, js) {
         <h2 class="title">${esc(short)} at a glance</h2>
         <table class="mt-6 w-full text-left text-lg">
           <tbody>
+            <tr><th scope="row" class="w-2/5 py-3 pr-4 align-top font-bold">Live on</th><td class="py-3">${liveOn(g).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" class="link">${n}</a>`).join(', ')}</td></tr>
             ${facts.map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top font-bold">${esc(k)}</th><td class="py-3">${esc(v)}</td></tr>`).join('\n            ')}
           </tbody>
         </table>

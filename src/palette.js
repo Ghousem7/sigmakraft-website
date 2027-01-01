@@ -13,6 +13,7 @@ export const COLORS = {
   'colony-ridge': { bg: '#6B3FD4', light: true },
   'color-sort': { bg: '#CDB8FF' },
   'star-lift': { bg: '#FFA6F2' },
+  platforms: { bg: '#7FE3E0' },
   soon: { bg: '#FFE27A' },
   studio: { bg: '#8FE0FF' },
   bonus: { bg: '#FF9F4A' },

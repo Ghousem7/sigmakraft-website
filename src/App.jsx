@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronsUp, Coins, Play, Trophy, Volume2,
 import StackGame from './StackGame.jsx'
 import { COMPANY, SOCIAL, show, fullAddress } from './company.js'
 import { ABOUT_TEXT, FAQ } from './content.js'
-import { APPS, COMING, ROBLOX_GAMES, WEB_GAMES } from './games.js'
+import { APPS, COMING, PLATFORMS, ROBLOX_GAMES, WEB_GAMES } from './games.js'
 import { COLORS } from './palette.js'
 import { setSound, sfx } from './sound.js'
 import { QUESTS, QUEST_COINS, usePlayer } from './player.js'
@@ -14,6 +14,7 @@ const STOPS = [
   ...WEB_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'games', word: g.name, label: g.name, game: g })),
   ...ROBLOX_GAMES.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'roblox', word: g.name, label: g.name, game: g })),
   ...APPS.map((g, i) => ({ slug: g.slug, id: i ? g.slug : 'android', word: g.short, label: g.short, game: g })),
+  { slug: 'platforms', id: 'platforms', word: 'Play here', label: 'Where to play' },
   { slug: 'soon', id: 'soon', word: 'Next up', label: 'More for Android' },
   { slug: 'studio', id: 'about', word: 'The studio', label: 'The studio' },
   { slug: 'bonus', id: 'bonus', word: 'Bonus game', label: 'Bonus game' },
@@ -47,8 +48,11 @@ function Start({ go }) {
           <Play className="h-5 w-5 fill-current" aria-hidden="true" /> Start driving
         </button>
         <a href="/games/" className="link mr-4">See all games</a>{' '}
-        <a href="/testers/" className="link">Test our Android games</a>
+        <a href="/testers/" className="link extra">Test our Android games</a>
       </div>
+      <p className="mt-4 leading-snug">
+        Live on <a href="#platforms" onClick={(e) => { e.preventDefault(); go(at('platforms')) }} className="link">GamePix, Roblox and Google Play</a>
+      </p>
       <p className="extra mt-4 font-semibold">
         <span className="hidden md:inline">Scroll or hold the arrow keys to drive. Space jumps.</span>
         <span className="md:hidden">Swipe up to drive. Tap the car to jump.</span>
@@ -87,6 +91,25 @@ function Game({ g, active, onPlay }) {
         {g.roblox && !g.only && <a href={g.roblox} target="_blank" rel="noopener" className="link" aria-label={`Play ${g.name} on Roblox`}>On Roblox</a>}
         <a href={g.page} className="link" aria-label={`How to play ${g.name}`}>How to play</a>
       </div>
+    </>
+  )
+}
+
+function Platforms() {
+  return (
+    <>
+      <h2 className="card-title">Three places to play</h2>
+      <ul className="mt-3">
+        {PLATFORMS.map((p) => (
+          <li key={p.id} className="border-t-2 border-ink/20 py-2.5 leading-snug first:border-0">
+            <a href={`/games/#${p.id}`} className="flex items-baseline justify-between gap-4">
+              <strong className="font-display text-2xl font-normal leading-none">{p.name}</strong>
+              <span className="link whitespace-nowrap">{p.games.length} games</span>
+            </a>
+            <p className="extra mt-1">{p.how}</p>
+          </li>
+        ))}
+      </ul>
     </>
   )
 }
@@ -206,7 +229,7 @@ function Hud({ game, go, sound, toggleSound, openQuests }) {
         <span className="hidden sm:inline">SigmaKraft</span>
       </a>
       <nav aria-label="Main" className="hidden gap-2 lg:flex">
-        {[['Games', 'games'], ['Roblox', 'roblox'], ['Android', 'android'], ['Studio', 'about'], ['Contact', 'hq']].map(([t, id]) => (
+        {[['Games', 'games'], ['Roblox', 'roblox'], ['Android', 'android'], ['Platforms', 'platforms'], ['Studio', 'about'], ['Contact', 'hq']].map(([t, id]) => (
           <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(at(id)) }} className="hud hover:bg-sun">{t}</a>
         ))}
       </nav>
@@ -305,6 +328,7 @@ const Stop = memo(function Stop({ s, active, flat, last, go, award, openBonus })
       top: <Start go={go} />,
       soon: <Soon />,
       about: <Studio />,
+      platforms: <Platforms />,
       bonus: <Bonus open={openBonus} />,
       faq: <Faq />,
       hq: <Hq go={go} onLegal={() => award('fineprint')} />,

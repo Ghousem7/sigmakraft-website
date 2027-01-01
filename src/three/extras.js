@@ -69,6 +69,44 @@ function soon(g) {
   }
 }
 
+// A laptop, a stack of building blocks and a phone: browser, Roblox, Android.
+function devices(g) {
+  const pic = (p, n, w, h, pos, rot) => {
+    const t = new THREE.TextureLoader().load(`/games/${n}/card.jpg`)
+    t.colorSpace = THREE.SRGBColorSpace
+    const wide = (w / h) * (9 / 16) // show the middle of the picture when the screen is narrow
+    if (wide < 1) { t.repeat.x = wide; t.offset.x = (1 - wide) / 2 }
+    add(p, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }), pos, 1, rot).castShadow = false
+  }
+  const lap = group(g, [-1.15, 0, 0.35], [0, 0.3, 0])
+  box(lap, 2.3, 0.16, 1.4, '#ffffff', [0, 0.1, 0.3], undefined, 0.07)
+  box(lap, 1.9, 0.04, 0.7, '#17143a', [0, 0.19, 0.2], undefined, 0.02)
+  const lid = group(lap, [0, 0.18, -0.4], [-0.16, 0, 0])
+  box(lid, 2.3, 1.45, 0.12, '#17143a', [0, 0.74, 0], undefined, 0.06)
+  pic(lid, 'puffo-dash', 2.1, 1.18, [0, 0.76, 0.07])
+  const blocks = group(g, [0.55, 0, -0.75])
+  const cubes = ['#f0334b', '#ffcf33', '#1f9dff'].map((c, i) => {
+    const b = group(blocks, [0, 0.55 + i * 1.08, 0], [0, i * 0.5 - 0.3, 0])
+    box(b, 1.15, 1.02, 1.15, c, [0, 0, 0], undefined, 0.12)
+    return b
+  })
+  eyes(cubes[2], 0.2, 0.26, [0, 0.12, 0.58], 0.25)
+  smile(cubes[2], 0.17, [0, -0.2, 0.6])
+  const phone = group(g, [1.65, 1.15, 0.65], [0, -0.3, -0.08])
+  box(phone, 1.15, 2.1, 0.16, '#17143a', [0, 0, 0], undefined, 0.07)
+  pic(phone, 'star-lift', 0.98, 1.8, [0, 0, 0.09])
+  return (t, k) => {
+    const hop = arc(1 - k)
+    lid.rotation.x = -0.16 - sin(t * 1.4) * 0.04 + hop * 0.5
+    cubes.forEach((b, i) => {
+      b.position.y = 0.55 + i * 1.08 + hop * i * 0.35
+      b.rotation.y = i * 0.5 - 0.3 + sin(t * 0.9 + i) * 0.12 + (k > 0 ? (1 - k) * PI * 2 * (i === 1 ? -1 : 1) : 0)
+    })
+    phone.position.y = 1.2 + sin(t * 1.8) * 0.08 + hop * 0.5
+    phone.rotation.z = -0.08 + (k > 0 ? sin((1 - k) * PI * 10) * 0.1 * k : 0)
+  }
+}
+
 function arcade(g) {
   const s = group(g, [0, 0, 0], [0, -0.25, 0])
   const blue = '#1f9dff'
@@ -167,7 +205,7 @@ function finish(g) {
   }
 }
 
-export const EXTRA = { soon, studio: arcade, bonus: tower, faq: question, hq: finish }
+export const EXTRA = { platforms: devices, soon, studio: arcade, bonus: tower, faq: question, hq: finish }
 
 /* ---------- Roadside ---------- */
 const THING = {
@@ -232,6 +270,7 @@ const SCENERY = {
   'colony-ridge': [['crystal'], ['crystal', '#ff8a3d'], ['star'], ['crystal', '#4be08a']],
   'color-sort': [['balloon', '#12b88f'], ['star'], ['balloon', '#f0334b'], ['star', '#ffffff']],
   'star-lift': [['star'], ['balloon', '#22b8ee'], ['star', '#ffffff'], ['balloon', '#7a45e6']],
+  platforms: [['tree'], ['balloon', '#f0334b'], ['star'], ['balloon', '#8b5cf6']],
   soon: [['flower'], ['star', '#ffffff'], ['flower', '#8b5cf6'], ['star', '#ff5c8a']],
   studio: [['palm'], ['house'], ['tree'], ['cloud']],
   bonus: [['star'], ['balloon', '#1f9dff'], ['star', '#ffffff'], ['balloon', '#ffcf33']],

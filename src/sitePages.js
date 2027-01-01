@@ -3,7 +3,7 @@
 import { COMPANY, SOCIAL } from './company.js'
 import { ABOUT_TEXT, FAQ, ORG, SITE } from './content.js'
 import { esc, ld } from './gamePage.js'
-import { ALL_GAMES, APPS, COMING, FIRST_TESTS, ROBLOX_GAMES, TEST_GROUP, WEB_GAMES, testLink } from './games.js'
+import { ALL_GAMES, APPS, COMING, FIRST_TESTS, PLATFORMS, ROBLOX_GAMES, TEST_GROUP, WEB_GAMES, liveOn, testLink } from './games.js'
 
 const OUT = ALL_GAMES.length + COMING.filter((g) => g.play).length
 
@@ -70,17 +70,19 @@ const gamesPage = () => shell({
   }],
   body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Those eight, Avalunch! and Colony Ridge are on Roblox. Color Sort and Star Lift are free apps for Android.`)}
   <section class="wrap py-16 lg:py-24">
+    <h2 class="title">Where to play</h2>
+    <ul class="mb-20 mt-8 text-lg">${PLATFORMS.map((p) => `<li class="grid gap-x-8 gap-y-2 border-t-2 border-ink/20 py-5 md:grid-cols-[14rem_1fr_auto]"><strong class="font-display text-3xl font-normal leading-none">${p.name}</strong><span class="leading-relaxed">${esc(p.how)}</span><a href="#${p.id}" class="link">${p.games.length} games</a></li>`).join('')}</ul>
     <h2 class="title">Which game should I play?</h2>
-    <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[44rem] text-left text-lg">
-      <thead><tr><th scope="col" class="py-3 pr-4">Game</th><th scope="col" class="py-3 pr-4">Type</th><th scope="col" class="py-3 pr-4">Good for</th><th scope="col" class="py-3">Length</th></tr></thead>
-      <tbody>${ALL_GAMES.map((g) => `<tr class="border-t-2 border-ink/20 align-top"><th scope="row" class="py-3 pr-4"><a href="${g.page}" class="link">${esc(g.short || g.name)}</a></th><td class="py-3 pr-4">${esc(g.kind[0].toUpperCase() + g.kind.slice(1))}</td><td class="py-3 pr-4">${fact(g, 'Good for')}</td><td class="py-3">${fact(g, 'Length')}</td></tr>`).join('')}</tbody>
+    <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[56rem] text-left text-lg">
+      <thead><tr><th scope="col" class="py-3 pr-4">Game</th><th scope="col" class="py-3 pr-4">Type</th><th scope="col" class="py-3 pr-4">Good for</th><th scope="col" class="py-3 pr-4">Length</th><th scope="col" class="py-3">Play it on</th></tr></thead>
+      <tbody>${ALL_GAMES.map((g) => `<tr class="border-t-2 border-ink/20 align-top"><th scope="row" class="py-3 pr-4"><a href="${g.page}" class="link">${esc(g.short || g.name)}</a></th><td class="py-3 pr-4">${esc(g.kind[0].toUpperCase() + g.kind.slice(1))}</td><td class="py-3 pr-4">${fact(g, 'Good for')}</td><td class="py-3 pr-4">${fact(g, 'Length')}</td><td class="whitespace-nowrap py-3">${liveOn(g).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" class="link" aria-label="${esc(g.name)} on ${n}">${n}</a>`).join(', ')}</td></tr>`).join('')}</tbody>
     </table></div>
-    <h2 class="title mt-20">Free browser games</h2>
+    <h2 class="title mt-20" id="browser">Free browser games on GamePix</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.map(card).join('')}</ul>
-    <h2 class="title mt-20">Only on Roblox</h2>
-    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Free on Roblox, for players aged 16 and over for now.</p>
+    <h2 class="title mt-20" id="roblox">On Roblox</h2>
+    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Free on Roblox, for players aged 16 and over for now. ${WEB_GAMES.map((g) => `<a href="${g.roblox}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a>`).join(', ')} are there too. These two are only on Roblox:</p>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${ROBLOX_GAMES.map(card).join('')}</ul>
-    <h2 class="title mt-20">Android games</h2>
+    <h2 class="title mt-20" id="android">Android games on Google Play</h2>
     <p class="mt-6 max-w-3xl text-xl leading-relaxed">Got an Android phone? You can try our browser games as apps before they are published. <a href="/testers/" class="link">Become a tester</a>.</p>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${APPS.map(card).join('')}</ul>
     <p class="mt-10 text-lg">${COMING.map((g) => g.play ? `<a href="${g.play}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a> is also on Google Play.` : `Coming to Android next: ${esc(g.name)}.`).join(' ')}</p>
@@ -97,7 +99,7 @@ const aboutPage = () => shell({
   <section class="wrap grid gap-14 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
     <div><h2 class="title">In short</h2><table class="mt-6 w-full text-left text-lg"><tbody>${[
       ['Name', esc(SITE.name)], ['What we do', 'Make and publish our own casual games'], ['Based in', esc(COMPANY.country)],
-      ['Platforms', 'Web browsers, Android and Roblox'], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
+      ['Platforms', PLATFORMS.map((p) => `<a href="/games/#${p.id}" class="link">${p.name}</a> (${p.games.length} games)`).join('<br>')], ['Games out now', `<a href="/games/" class="link">${OUT} games</a>`],
       ['Price', 'Free to play. Browser and Android games show ads. Color Sort and Star Lift also have optional purchases'], ['Contact', `<a href="mailto:${esc(COMPANY.email)}" class="link break-all">${esc(COMPANY.email)}</a>`],
     ].map(([k, v]) => `<tr class="border-t-2 border-ink/20"><th scope="row" class="w-2/5 py-3 pr-4 align-top">${k}</th><td class="py-3">${v}</td></tr>`).join('')}</tbody></table><p class="mt-4 text-sm text-ink/70">We use AI tools in our work.</p></div>
     <div><h2 class="title">Our games</h2><ul class="mt-6 space-y-4 text-lg">${ALL_GAMES.map((g) => `<li><a href="${g.page}" class="link">${esc(g.name)}</a>: ${esc(g.tagline)}</li>`).join('')}</ul></div>

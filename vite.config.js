@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import { COMPANY } from './src/company.js'
 import { ABOUT_TEXT, FAQ, GAMES, ORG, SITE } from './src/content.js'
 import { esc, gamePage, gameSchema, ld } from './src/gamePage.js'
-import { ALL_GAMES, APPS, ROBLOX_GAMES, WEB_GAMES } from './src/games.js'
+import { ALL_GAMES, APPS, PLATFORMS, ROBLOX_GAMES, WEB_GAMES } from './src/games.js'
 import { SITE_PAGES } from './src/sitePages.js'
 
 // Search engines and AI answer engines that do not run JavaScript would
@@ -123,7 +123,7 @@ function gamePages() {
         entry('/legal/terms-and-conditions.html', '', '2026-12-17'),
       ]
       add('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`)
-      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n- [All games](${SITE.url}/games/)\n- [About the studio](${SITE.url}/about/)\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}${g.roblox ? ` Roblox: ${g.roblox}` : ''}`).join('\n')}\n\n## Roblox games\n\n${ROBLOX_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## More Android games\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})${g.play ? ` ${g.play}` : ''}`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
+      add('llms.txt', `# ${SITE.name}\n\n> ${ABOUT_TEXT}\n\n- [All games](${SITE.url}/games/)\n- [About the studio](${SITE.url}/about/)\n\n## Free browser games\n\n${WEB_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}${g.roblox ? ` Roblox: ${g.roblox}` : ''}`).join('\n')}\n\n## Where to play\n\n${PLATFORMS.map((p) => `- ${p.name}: ${p.games.map((g) => g.name).join(', ')}. ${p.how}`).join('\n')}\n\n## Roblox games\n\n${ROBLOX_GAMES.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Play: ${g.play}`).join('\n')}\n\n## Android games\n\n${APPS.map((g) => `- [${g.name}](${SITE.url}${g.page}): ${g.intro} Google Play: ${g.play}`).join('\n')}\n\n## More Android games\n\n${GAMES.map((g) => `- ${g.name} (${g.platform}, ${g.genre})${g.play ? ` ${g.play}` : ''}`).join('\n')}\n\n## Questions and answers\n\n${FAQ.map(({ q, a }) => `- ${q} ${a}`).join('\n')}\n`)
     },
   }
 }

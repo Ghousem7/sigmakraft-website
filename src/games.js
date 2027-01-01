@@ -359,3 +359,12 @@ export const COMING = [
 ]
 
 export const ALL_GAMES = [...WEB_GAMES, ...ROBLOX_GAMES, ...APPS]
+
+// Where the games are public. Add a platform only when its games are really live there.
+export const PLATFORMS = [
+  { name: 'GamePix', id: 'browser', how: 'In your browser, on phone and computer. Nothing to install.', games: WEB_GAMES },
+  { name: 'Roblox', id: 'roblox', how: 'With a Roblox account, for ages 16 and over for now.', games: ALL_GAMES.filter((g) => g.roblox) },
+  { name: 'Google Play', id: 'android', how: 'Apps for Android phones and tablets.', games: APPS },
+]
+// [platform, link] pairs of one game.
+export const liveOn = (g) => (g.app ? [['Google Play', g.play]] : [...(g.only ? [] : [['GamePix', g.play]]), ...(g.roblox ? [['Roblox', g.roblox]] : [])])
