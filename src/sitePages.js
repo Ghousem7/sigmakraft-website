@@ -63,12 +63,12 @@ const gamesPage = () => shell({
   path: '/games/',
   bg: '#5CC8FF',
   title: 'Free Browser Games by SigmaKraft Studios | No Download',
-  desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games, two Roblox games and two Android games. See which one fits you.`,
+  desc: `All ${OUT} games by SigmaKraft Studios: ${WEB_GAMES.length} free browser games, six Roblox games and two Android games. See which one fits you.`,
   graph: [ORG, crumbs('Games', '/games/'), {
     '@type': 'CollectionPage', name: 'All games by SigmaKraft Studios', url: `${SITE.url}/games/`, publisher: { '@id': ORG['@id'] },
     mainEntity: { '@type': 'ItemList', itemListElement: ALL_GAMES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${SITE.url}${g.page}` })) },
   }],
-  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Those eight, Avalunch! and Colony Ridge are on Roblox. Color Sort and Star Lift are free apps for Android.`)}
+  body: `${hero('#5CC8FF', 'All games by SigmaKraft Studios', `SigmaKraft Studios has ${OUT} games you can play now. ${WEB_GAMES.length} run free in the browser on a phone, tablet or computer, with nothing to download. Those eight are on Roblox too, together with Avalunch!, Colony Ridge, Tower Tumble!, Sticky Tongue!, Magnet Mayhem! and Tilty House! Color Sort and Star Lift are free apps for Android.`)}
   <section class="wrap py-16 lg:py-24">
     <h2 class="title">Where to play</h2>
     <ul class="mb-20 mt-8 text-lg">${PLATFORMS.map((p) => `<li class="grid gap-x-8 gap-y-2 border-t-2 border-ink/20 py-5 md:grid-cols-[14rem_1fr_auto]"><strong class="font-display text-3xl font-normal leading-none">${p.name}</strong><span class="leading-relaxed">${esc(p.how)}</span><a href="#${p.id}" class="link">${p.games.length} games</a></li>`).join('')}</ul>
@@ -80,7 +80,7 @@ const gamesPage = () => shell({
     <h2 class="title mt-20" id="browser">Free browser games on GamePix</h2>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${WEB_GAMES.map(card).join('')}</ul>
     <h2 class="title mt-20" id="roblox">On Roblox</h2>
-    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Free on Roblox, for players aged 16 and over for now. ${WEB_GAMES.map((g) => `<a href="${g.roblox}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a>`).join(', ')} are there too. These two are only on Roblox:</p>
+    <p class="mt-6 max-w-3xl text-xl leading-relaxed">Free on Roblox, for players aged 16 and over for now. ${WEB_GAMES.map((g) => `<a href="${g.roblox}" target="_blank" rel="noopener" class="link">${esc(g.name)}</a>`).join(', ')} are there too. These six are only on Roblox:</p>
     <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">${ROBLOX_GAMES.map(card).join('')}</ul>
     <h2 class="title mt-20" id="android">Android games on Google Play</h2>
     <p class="mt-6 max-w-3xl text-xl leading-relaxed">Got an Android phone? You can try our browser games as apps before they are published. <a href="/testers/" class="link">Become a tester</a>.</p>

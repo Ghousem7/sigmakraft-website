@@ -47,11 +47,11 @@ export const FAQ = [
   },
   {
     q: 'Which games has SigmaKraft Studios made?',
-    a: `Eight of our browser games are free to play on GamePix: ${LIST}. All eight are also on Roblox, together with Avalunch! and Colony Ridge. Color Sort: Water Sort Puzzle and Star Lift: Stack Tower Game are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
+    a: `Eight of our browser games are free to play on GamePix: ${LIST}. All eight are also on Roblox, together with six more: Avalunch!, Colony Ridge, Tower Tumble!, Sticky Tongue!, Magnet Mayhem! and Tilty House!. Color Sort: Water Sort Puzzle and Star Lift: Stack Tower Game are on Google Play for Android. Block Bloom is in testing and comes to Android next.`,
   },
   {
     q: 'Where can I play SigmaKraft Studios games?',
-    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Ten of our games also have a Roblox version, for players aged 16 and over for now. Our Android games Color Sort and Star Lift are on Google Play.',
+    a: 'Open the page of a game and press Play. It opens on GamePix and runs in your browser on a phone, tablet or computer, with nothing to download. Fourteen of our games are on Roblox, for players aged 16 and over for now. Our Android games Color Sort and Star Lift are on Google Play.',
   },
   {
     q: 'Are SigmaKraft Studios games free to play?',

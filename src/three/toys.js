@@ -5,6 +5,12 @@ import { THREE, ball, blush, box, brow, crown, cyl, eye, eyes, gem, group, mat, 
 const { sin, cos, PI, max, min } = Math
 const arc = (k) => sin(min(1, max(0, k)) * PI)
 const ELEPHANT = '#8fa8e8'
+// tall toys get a smaller group, so the top stays in the picture
+const fit = (g, k) => {
+  const s = group(g)
+  s.scale.setScalar(k)
+  return s
+}
 
 function mascot(g) {
   const s = group(g, [0, 0.1, 0])
@@ -588,6 +594,179 @@ function avalunch(g) {
 }
 
 // The base, a trooper with his flag, and an alien who wants it. A tap fires.
+// Bonk the wrecking ball on his chain, swinging at a small tower. A tap: a big swing, and the top blocks jump.
+function towertumble(stage) {
+  const g = fit(stage, 0.8)
+  cyl(g, 2.35, 1.9, 0.4, '#8a5a3c', [0, 0.2, 0], undefined, 48)
+  cyl(g, 2.4, 2.4, 0.16, '#6cd06a', [0, 0.44, 0], undefined, 48)
+  const blocks = [[1.0, 0, '#ffcf33'], [1.75, 0, '#f0334b'], [1.0, 1, '#35a8ff'], [1.75, 1, '#ffffff'], [1.38, 2, '#ff8fc4'], [1.38, 3, '#9be15d']].map(([x, y, c], i) => {
+    const b = group(g, [x, 0.9 + y * 0.74, 0])
+    box(b, 0.72, 0.72, 0.72, c, undefined, undefined, 0.1)
+    if (i !== 1 && i !== 3) eyes(b, 0.1, 0.14, [0, 0.06, 0.37])
+    return b
+  })
+  const heli = group(g, [-0.7, 4.1, 0])
+  ball(heli, 0.42, '#ffcf33', [0, 0, 0], [1.25, 0.9, 0.9])
+  ball(heli, 0.3, '#bfefff', [0.28, 0.06, 0.08], [1, 0.9, 1])
+  box(heli, 0.8, 0.14, 0.14, '#ffcf33', [-0.75, 0.08, 0], undefined, 0.05)
+  box(heli, 0.1, 0.4, 0.08, '#f0334b', [-1.12, 0.2, 0], undefined, 0.03)
+  cyl(heli, 0.04, 0.04, 0.24, '#3a2a5f', [0, 0.45, 0])
+  const rotor = group(heli, [0, 0.58, 0])
+  box(rotor, 2.1, 0.05, 0.16, '#ffffff', undefined, undefined, 0.02)
+  box(rotor, 0.16, 0.05, 2.1, '#ffffff', undefined, undefined, 0.02)
+  const swing = group(heli, [0, -0.3, 0])
+  for (let i = 0; i < 5; i++) ring(swing, 0.1, 0.035, '#8d93b5', [0, -0.12 - i * 0.17, 0], [0, i % 2 ? PI / 2 : 0, 0])
+  const bonk = group(swing, [0, -1.75, 0])
+  ball(bonk, 0.82, '#4a5080')
+  eyes(bonk, 0.23, 0.27, [0.1, 0.16, 0.68], 0.25)
+  brow(bonk, 0.42, [-0.18, 0.5, 0.72], -0.38)
+  brow(bonk, 0.42, [0.4, 0.5, 0.68], 0.38)
+  mouth(bonk, 0.24, [0.12, -0.32, 0.72])
+  return (t, k) => {
+    rotor.rotation.y = t * 16
+    heli.position.y = 4.1 + sin(t * 1.7) * 0.07
+    swing.rotation.z = sin(t * 1.7) * 0.16 + (k > 0 ? sin((1 - k) * PI * 2) * 0.62 * k : 0)
+    blocks.forEach((b, i) => {
+      const up = i > 1 ? arc((1 - k) * 1.6 - 0.2) * (k > 0 ? 1 : 0) : 0
+      b.position.y = 0.9 + [0, 0, 1, 1, 2, 3][i] * 0.74 + up * (i - 1) * 0.16
+      b.rotation.z = up * (i % 2 ? 0.35 : -0.3) + sin(t * 2 + i) * 0.015
+    })
+  }
+}
+
+// Hopper the frog with food on his tongue. A tap shoots the tongue out and pulls lunch in.
+function stickytongue(g) {
+  cyl(g, 2.4, 2.4, 0.22, '#ffffff', [0, 0.11, 0], undefined, 64)
+  cyl(g, 2.1, 2.1, 0.06, '#ff7c8f', [0, 0.24, 0], undefined, 64)
+  const green = '#4cc94f', f = group(g, [-0.35, 0.28, -0.35])
+  ball(f, 1.15, green, [0, 0.95, 0], [1.15, 0.9, 1])
+  ball(f, 0.85, '#d6f7a8', [0, 0.78, 0.45], [1.05, 0.85, 0.8])
+  const head = group(f, [0, 1.95, 0.15])
+  ball(head, 1.0, green, [0, 0, 0], [1.3, 0.8, 1])
+  ;[-0.62, 0.62].forEach((x) => ball(head, 0.44, green, [x, 0.66, 0.1]))
+  eyes(head, 0.33, 0.62, [0, 0.72, 0.38], 0.12)
+  blush(head, 0.19, [-0.95, -0.05, 0.72])
+  blush(head, 0.19, [0.95, -0.05, 0.72])
+  const jaw = mouth(head, 0.5, [0, -0.2, 0.86])
+  ;[-1, 1].forEach((s) => {
+    ball(f, 0.5, green, [s * 1.15, 0.4, -0.1], [0.8, 0.9, 1.2])
+    ;[-0.2, 0, 0.2].forEach((x) => ball(f, 0.17, green, [s * 1.0 + x, 0.1, 0.95], [1, 0.6, 1.3]))
+  })
+  const tongue = group(g, [-0.35, 2.0, 0.65], [0.55, 0.5, 0])
+  const pink = add(tongue, new THREE.CylinderGeometry(0.15, 0.17, 1, 24), '#ff6f9c', [0, 0, 0.5], 1, [PI / 2, 0, 0])
+  const tip = group(tongue, [0, 0, 1])
+  ball(tip, 0.27, '#ff6f9c')
+  const berry = group(tip, [-0.28, 0.22, 0.12])
+  ball(berry, 0.25, '#f0334b', undefined, [1, 1.15, 1])
+  add(berry, new THREE.ConeGeometry(0.15, 0.14, 8), '#2f9e44', [0, 0.28, 0])
+  const sushi = group(tip, [0.3, 0.18, 0.1], [0, 0.4, -0.3])
+  box(sushi, 0.5, 0.24, 0.3, '#ffffff', undefined, undefined, 0.1)
+  box(sushi, 0.54, 0.12, 0.32, '#ff8a4a', [0, 0.17, 0], undefined, 0.05)
+  const donut = group(tip, [0.02, -0.28, 0.2])
+  ring(donut, 0.2, 0.11, '#e0a35a', [0, 0, 0])
+  ring(donut, 0.2, 0.09, '#ff8fc4', [0, 0, 0.05])
+  return (t, k) => {
+    const out = k > 0 ? arc((1 - k) * 1.15) : 0, len = 1.15 + sin(t * 2.1) * 0.08 + out * 0.85
+    pink.scale.set(1 - out * 0.2, len, 1 - out * 0.2)
+    pink.position.z = len / 2
+    tip.position.z = len
+    tip.rotation.z = sin(t * 2.4) * 0.14
+    tongue.rotation.y = 0.5 + sin(t * 1.1) * 0.12
+    f.scale.set(1 + sin(t * 2.2) * 0.012 - out * 0.04, 1 - sin(t * 2.2) * 0.012 + out * 0.06, 1)
+    jaw.scale.setScalar(1 + out * 0.2)
+  }
+}
+
+// The tow truck with its big magnet full of scrap. A tap throws the scrap up, and the magnet catches it again.
+function magnetmayhem(stage) {
+  const g = fit(stage, 0.78)
+  cyl(g, 2.45, 2.45, 0.2, '#4a4f78', [0, 0.1, 0], undefined, 64)
+  ring(g, 1.85, 0.05, '#ffffff', [0, 0.21, 0], [PI / 2, 0, 0])
+  const car = group(g, [-0.15, 0.2, 0], [0, -0.45, 0])
+  const wheels = [[-0.95, 0.75], [0.95, 0.75], [-0.95, -0.75], [0.95, -0.75]].map(([x, z]) => {
+    const w = group(car, [x, 0.42, z])
+    cyl(w, 0.42, 0.42, 0.3, '#242a55', undefined, [PI / 2, 0, 0])
+    cyl(w, 0.19, 0.19, 0.33, '#ffcf33', undefined, [PI / 2, 0, 0], 6)
+    return w
+  })
+  const body = group(car, [0, 0.72, 0])
+  box(body, 2.9, 0.5, 1.25, '#f0334b', undefined, undefined, 0.18)
+  box(body, 1.15, 1.0, 1.2, '#f0334b', [0.55, 0.6, 0], undefined, 0.22)
+  box(body, 0.14, 0.52, 0.98, '#bfefff', [1.08, 0.72, 0], undefined, 0.05)
+  eyes(body, 0.2, 0.25, [0.55, 0.72, 0.6])
+  smile(body, 0.18, [0.55, 0.42, 0.63])
+  ;[-0.38, 0.38].forEach((z) => ball(body, 0.14, '#fff3b0', [1.43, 0.05, z], [0.6, 1, 1]))
+  const lamp = ball(body, 0.15, mat('#ffb02e', { emissive: '#ff8a1f', emissiveIntensity: 0.8 }), [0.55, 1.2, 0])
+  const arm = group(body, [-0.85, 0.2, 0], [0, 0, 0.3])
+  box(arm, 0.24, 1.9, 0.24, '#ffcf33', [0, 0.9, 0], undefined, 0.07)
+  const mag = group(arm, [0, 2.15, 0], [0, 0, -0.3])
+  ring(mag, 0.52, 0.2, '#2f6bff', [0, 0.1, 0], [0, 0, PI], PI)
+  ;[-0.52, 0.52].forEach((x) => {
+    cyl(mag, 0.2, 0.2, 0.34, '#2f6bff', [x, 0.26, 0])
+    cyl(mag, 0.205, 0.205, 0.26, '#ffffff', [x, 0.55, 0])
+  })
+  const scrap = [[-0.55, 0.9], [0.1, 1.0], [0.6, 0.92], [0.02, 1.42]].map(([x, y]) => group(mag, [x, y, 0]))
+  cyl(scrap[0], 0.2, 0.2, 0.46, '#35c96b', undefined, [0.2, 0, 0.5])
+  box(scrap[1], 0.62, 0.3, 0.4, '#ffb02e', undefined, undefined, 0.1)
+  box(scrap[1], 0.34, 0.26, 0.36, '#bfefff', [0, 0.22, 0], undefined, 0.08)
+  cyl(scrap[2], 0.24, 0.24, 0.16, '#c9cbe0', undefined, [1.2, 0, 0.3], 6)
+  box(scrap[3], 0.46, 0.46, 0.42, '#8b5cf6', undefined, [0, 0.3, 0.2], 0.08)
+  const rest = scrap.map((s) => s.position.y)
+  return (t, k) => {
+    body.position.y = 0.72 + Math.abs(sin(t * 5)) * 0.025
+    wheels.forEach((w) => (w.rotation.z = -t * 1.5))
+    lamp.scale.setScalar(0.15 * (1 + max(0, sin(t * 5)) * 0.3))
+    arm.rotation.z = 0.3 + sin(t * 1.4) * 0.08
+    mag.rotation.z = -0.3 - sin(t * 1.4) * 0.05
+    scrap.forEach((s, i) => {
+      const up = k > 0 ? arc((1 - k) * 1.25 - i * 0.06) : 0
+      s.position.y = rest[i] + sin(t * 3 + i * 1.7) * 0.03 + up * (0.55 + i * 0.12)
+      s.rotation.z = sin(t * 1.3 + i) * 0.1 + up * (i % 2 ? 2 : -2)
+    })
+  }
+}
+
+// A doll house that tilts, with Pip the hamster rolling in his glass ball. A tap tips it far over.
+function tiltyhouse(stage) {
+  const g = fit(stage, 0.82)
+  cyl(g, 2.3, 2.3, 0.2, '#7ad06a', [0, 0.1, 0], undefined, 64)
+  ;[-0.45, 0.45].forEach((x) => box(g, 0.24, 1.0, 0.3, '#a5632f', [x, 0.55, -0.1], [0, 0, x * 0.7], 0.06))
+  const h = group(g, [0, 2.2, 0])
+  box(h, 3.2, 2.5, 0.14, '#fff0d6', [0, 0, -0.55], undefined, 0.05)
+  box(h, 1.5, 1.14, 0.04, '#9fe0ff', [-0.78, 0.6, -0.46], undefined, 0.02)
+  box(h, 1.5, 1.14, 0.04, '#ffc4dc', [0.78, 0.6, -0.46], undefined, 0.02)
+  box(h, 3.06, 1.14, 0.04, '#ffe27a', [0, -0.62, -0.46], undefined, 0.02)
+  const wall = '#f0533f'
+  ;[-1.26, 1.26].forEach((y) => box(h, 3.4, 0.17, 1.1, wall, [0, y, 0], undefined, 0.06))
+  ;[-1.64, 1.64].forEach((x) => box(h, 0.17, 2.65, 1.1, wall, [x, 0, 0], undefined, 0.06))
+  box(h, 1.9, 0.12, 1.0, wall, [-0.65, 0, 0], undefined, 0.04)
+  ;[-1, 1].forEach((s) => box(h, 2.15, 0.2, 1.3, '#2f6bff', [s * 0.9, 1.86, 0], [0, 0, -s * 0.58], 0.07))
+  box(h, 0.14, 0.8, 0.9, mat('#5dff8a', { emissive: '#2ee06a', emissiveIntensity: 0.5 }), [1.66, -0.72, 0.16], undefined, 0.05)
+  const gable = new THREE.Shape([[-1.6, 1.3], [1.6, 1.3], [0, 2.36]].map((q) => new THREE.Vector2(...q)))
+  add(h, new THREE.ExtrudeGeometry(gable, { depth: 0.12, bevelEnabled: false }), '#fff0d6', [0, 0, -0.5])
+  cyl(h, 0.24, 0.24, 0.06, '#9fe0ff', [0, 1.7, -0.36], [PI / 2, 0, 0])
+  const sofa = group(h, [-0.95, 0.3, 0])
+  box(sofa, 0.8, 0.26, 0.5, '#8b5cf6', undefined, undefined, 0.1)
+  box(sofa, 0.8, 0.46, 0.18, '#8b5cf6', [0, 0.2, -0.2], undefined, 0.08)
+  const cheese = group(h, [1.0, 0.62, 0.05])
+  cyl(cheese, 0.28, 0.28, 0.24, '#ffcf33', undefined, [PI / 2, 0.3, 0], 3)
+  const pip = group(h, [0, -0.68, 0.12])
+  ball(pip, 0.38, '#f2a65a', [0, -0.04, 0])
+  ball(pip, 0.24, '#fff3dc', [0, -0.12, 0.2], [1, 0.85, 0.8])
+  ;[-0.24, 0.24].forEach((x) => ball(pip, 0.13, '#f2a65a', [x, 0.27, 0]))
+  eyes(pip, 0.1, 0.14, [0, 0.08, 0.3])
+  ball(pip, 0.045, '#ff5c8a', [0, -0.03, 0.4])
+  ball(pip, 0.5, mat('#dff6ff', { transparent: true, opacity: 0.25, roughness: 0.05, depthWrite: false }))
+  return (t, k) => {
+    const a = sin(t * 1.1) * 0.13 + (k > 0 ? sin((1 - k) * PI * 2) * 0.5 : 0)
+    h.rotation.z = a
+    pip.position.x = max(-1.05, min(1.05, -a * 4.2))
+    pip.rotation.z = pip.position.x * -0.35
+    sofa.position.x = max(-1.15, min(-0.2, -0.75 - a * 1.5))
+    cheese.rotation.y = t * 1.2
+  }
+}
+
 function colony(g) {
   const sand = '#ff9f4a'
   box(g, 4.6, 0.5, 2.5, '#a5532a', [0, 0.25, 0], undefined, 0.2)
@@ -651,6 +830,10 @@ export const BUILD = {
   flingstorm,
   avalunch,
   'colony-ridge': colony,
+  'tower-tumble': towertumble,
+  'sticky-tongue': stickytongue,
+  'magnet-mayhem': magnetmayhem,
+  'tilty-house': tiltyhouse,
   'color-sort': colorsort,
   'star-lift': starlift,
 }
